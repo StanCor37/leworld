@@ -12,7 +12,7 @@
   // read as distant sights. Bases sit just under the mid layer's rooftops.
   const STYLE = {
     // Out of Office shows landmarks in their real colours (lm.colors), paled toward the sky
-    street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7', real: { to: '#d2d6ff', t: 0.25 } },
+    street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7', real: { to: '#dfe4f1', t: 0.25 } },
     avenue: { body: '#6a4690', light: '#ffd56b', base: 138, label: '#ffd0e4', veil: { to: '#6a4690', t: 0.35 } },
     // The Long Way Round shows real colours too (green hills, grey rock, snow), paled by distance
     country: { body: '#5a6eb2', light: '#f4f6ff', base: 134, label: '#fff8e7', real: { to: '#dcefff', t: 0.25 } },
