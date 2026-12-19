@@ -113,7 +113,6 @@
       if (def.order === 6) last = shuffle(fromCountry(adv.countries.chloe.name), rnd).slice(0, 1);
     }
     if (theme === 'industrial') first = first.concat(all.filter(l => l.id === 'genex'));
-    if (theme === 'country') first = first.concat(all.filter(l => l.id === 'greatwall' || l.id === 'baobabs'));
     const fixed = new Set(first.concat(last).map(l => l.id));
     const pool = shuffle(all.filter(l => l.themes.includes(theme) && !fixed.has(l.id)), rnd);
     const span = (levelPw || 4000) * PARALLAX + LW.VIEW_W;
