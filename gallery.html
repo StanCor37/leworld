@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeWorld – Graphics Gallery</title>
 <style>
-  :root { --bg: #1a1423; --panel: #2b2633; --ink: #fff8e7; --accent: #ff4f8a; }
+  /* the web page's palette (promo.html) */
+  :root { --bg: #c9d2e7; --panel: #fcf6e7; --ink: #1a1423; --soft: #46506a; --line: #a9b4d4; --blue: #2b3bff; --acid: #7cff2b; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
   header { padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  h1 { font-size: 18px; margin: 0 12px 0 0; color: var(--accent); }
-  h2 { font-size: 15px; margin: 20px 16px 8px; color: #ffd23f; }
-  button { background: var(--panel); color: var(--ink); border: 2px solid #4a4458; padding: 6px 10px; border-radius: 4px; cursor: pointer; font: inherit; }
-  button.on { border-color: var(--accent); background: #4a1e3a; }
+  h1 { font-size: 18px; margin: 0 12px 0 0; color: var(--ink); }
+  h2 { font-size: 15px; margin: 20px 16px 8px; color: var(--ink); }
+  button { background: var(--panel); color: var(--ink); border: 2px solid var(--line); padding: 6px 10px; border-radius: 4px; cursor: pointer; font: inherit; }
+  button.on { border-color: var(--blue); background: var(--blue); color: #fff; }
+  button:not(.on):hover { background: var(--acid); }
   .wrap { padding: 0 16px 16px; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; background: #000; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .note { opacity: .7; font-size: 12px; margin: 4px 16px; }
+  .note { color: var(--soft); font-size: 12px; margin: 4px 16px; }
 </style>
 </head>
 <body>
@@ -25,7 +27,7 @@
   <div class="row" id="themes"></div>
 </header>
 <div class="wrap"><canvas id="scene" width="320" height="180"></canvas></div>
-<p class="note">Internal resolution 320×180 (the game widens up to 400 on long phones), scaled with nearest-neighbour. The scene pans automatically; Zoe cycles through every animation.</p>
+<p class="note">Internal resolution 320×180 (the game widens up to 400 on long phones), scaled with nearest-neighbour. The scene pans automatically; Zoe cycles through every animation. Like the game, each level shows one landmark at a time; here it changes every few seconds so you can see the level's whole pool. <span id="lmName"></span></p>
 
 <h2>Story &amp; screens</h2>
 <p class="note">Drawn by the game's own code (menus.js, story.js, ending.js, touch.js), so this always matches what players see.</p>
@@ -34,6 +36,8 @@
   <button data-ui="match">Match splash</button>
   <button data-ui="chat">LeMatch chat</button>
   <button data-ui="map">Travel map</button>
+  <button data-ui="pause">Pause</button>
+  <button data-ui="controls">How to play</button>
   <button data-ui="ending">Café ending</button>
   <button data-ui="touch">Touch controls</button>
   <button data-ui="rotate">Rotate screen</button>
@@ -45,9 +49,12 @@
 
 <script src="src/gfx/core.js"></script>
 <script src="src/gfx/font.js"></script>
+<script src="src/gfx/wordmark.js"></script>
 <script src="src/gfx/sprites.js"></script>
 <script src="src/gfx/tiles.js"></script>
 <script src="src/gfx/backgrounds.js"></script>
+<script src="src/data/landmarks.js"></script>
+<script src="src/gfx/landmarks.js"></script>
 <script src="src/gfx/ui.js"></script>
 <script src="src/config.js"></script>
 <script src="src/data/content.js"></script>
@@ -139,11 +146,23 @@ function drawPlacard(ctx, x, feet, dir, bob, lift) {
   S.draw(ctx, 'sign_eu_no', 0, px, feet - 30 - lift + bob, { rim: LW.Backgrounds.rim(theme) });
 }
 
+// One landmark at a time, as in the game; cycle through the theme's pool every 6 seconds.
+const lmName = document.getElementById('lmName');
+function galleryLandmark(t) {
+  const pool = (LW.LANDMARKS || []).filter(l => l.themes.includes(theme));
+  if (!pool.length) return [];
+  const lm = pool[Math.floor(t / 6) % pool.length];
+  const label = 'Now showing: ' + lm.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) + ', ' + lm.country + ' (' + (pool.indexOf(lm) + 1) + ' of ' + pool.length + ').';
+  if (lmName.textContent !== label) lmName.textContent = label;
+  const span = WORLD_W * LW.Landmarks.PARALLAX + LW.VIEW_W;
+  return [{ lm, x: theme === 'palace' ? 212 : Math.round(span * 0.5) }];
+}
+
 function frameScene(t) {
   const ctx = sctx;
   const cam = Math.round((Math.sin(t * 0.15) * 0.5 + 0.5) * (WORLD_W - LW.VIEW_W));
   const rim = LW.Backgrounds.rim(theme);
-  LW.Backgrounds.draw(ctx, theme, cam, t);
+  LW.Backgrounds.draw(ctx, theme, cam, t, { landmarks: galleryLandmark(t) });
   drawTiles(ctx, cam);
   const gy = 8 * T - 12; // ground surface y in screen space
 
@@ -218,6 +237,7 @@ scaleCanvas(uiC, 4);
 let uiMode = 'title';
 const adv = { countries: LW.pickCountries(), completed: [], unlocked: 0 };
 const noop = () => {};
+const pauseMenu = new LW.Menus.Menu([{ label: 'RESUME' }, { label: 'RESTART LEVEL' }, { label: 'SOUND', value: () => 'ON' }, { label: 'QUIT TO TITLE' }]);
 const titleMenu = new LW.Menus.Menu([
   { label: 'CONTINUE', note: 'LEVEL 3 - 1200 PTS - ' + adv.countries.hunter.name + ' TO ' + adv.countries.chloe.name },
   { label: 'NEW ADVENTURE' },
@@ -249,6 +269,8 @@ function frameUI(t) {
   const ctx = uctx, dt = Math.min(0.1, Math.max(0, t - lastUI)); lastUI = t;
   if (uiMode === 'title') { LW.Menus.drawTitle(ctx, t, titleMenu, {}); return; }
   if (uiMode === 'rotate') { LW.Touch.drawRotate(ctx, t); return; }
+  if (uiMode === 'pause') { frameScene(t); ctx.drawImage(scene, 0, 0); LW.Menus.drawPause(ctx, t, pauseMenu); return; }
+  if (uiMode === 'controls') { LW.Menus.drawControls(ctx, t, false); return; }
   if (uiMode === 'touch') {
     // a level behind the buttons, with each button lighting up in turn
     LW.Backgrounds.draw(ctx, 'street', t * 20, t);
@@ -281,15 +303,15 @@ shctx.imageSmoothingEnabled = false;
 scaleCanvas(sheet, 3);
 function frameSheet(t) {
   const ctx = shctx;
-  ctx.fillStyle = '#3a3248'; ctx.fillRect(0, 0, sheet.width, sheet.height);
+  ctx.fillStyle = '#c9d2e7'; ctx.fillRect(0, 0, sheet.width, sheet.height);
   names.forEach((n, i) => {
     const x = (i % COLS) * CW, y = Math.floor(i / COLS) * CH;
-    ctx.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#443a54' : '#3a3248';
+    ctx.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#bcc6df' : '#c9d2e7';
     ctx.fillRect(x, y, CW, CH);
     S.draw(ctx, n, Math.floor(t * 4), x + CW / 2, y + CH - 12);
     const label = n.replace(/^hunter/, 'zoe').replace(/_/g, ' ');
-    F.draw(ctx, label.slice(0, 9), x + 2, y + CH - 9, { color: '#d9d0c0', font: 'small' });
-    if (label.length > 9) F.draw(ctx, label.slice(9, 18), x + 2, y + 2, { color: '#d9d0c0', font: 'small' });
+    F.draw(ctx, label.slice(0, 9), x + 2, y + CH - 9, { color: '#1a1423', font: 'small' });
+    if (label.length > 9) F.draw(ctx, label.slice(9, 18), x + 2, y + 2, { color: '#1a1423', font: 'small' });
   });
 }
 

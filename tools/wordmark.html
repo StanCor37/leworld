@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Wordmark baker</title>
+<!-- Dev tool: renders the promo page's "LeWorld" wordmark at pixel size and prints a 1-bit
+     mask (rows of '#' and '.') to paste into src/gfx/wordmark.js. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<canvas id="c" width="400" height="80" style="image-rendering:pixelated;width:1600px"></canvas>
+<pre id="out"></pre>
+<script>
+async function bake(size, thr) {
+  await document.fonts.load(`500 ${size}px Geist`); await document.fonts.load(`italic ${size * 1.08}px "Instrument Serif"`);
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+  const base = Math.round(size * 1.1);
+  x.font = `500 ${size}px Geist`; x.letterSpacing = (-0.06 * size) + 'px'; x.fillText('Le', 2, base);
+  const lw = x.measureText('Le').width;
+  x.font = `italic ${size * 1.08}px "Instrument Serif"`; x.letterSpacing = (-0.04 * size) + 'px'; x.fillText('World', 2 + lw, base);
+  const d = x.getImageData(0, 0, c.width, c.height).data, rows = [];
+  for (let y = 0; y < c.height; y++) { let r = ''; for (let i = 0; i < c.width; i++) r += d[(y * c.width + i) * 4 + 3] > thr ? '#' : '.'; rows.push(r); }
+  let t = rows.findIndex(r => r.includes('#')), b = rows.length - 1 - [...rows].reverse().findIndex(r => r.includes('#'));
+  const used = rows.slice(t, b + 1), l = Math.min(...used.map(r => r.indexOf('#'))), rr = Math.max(...used.map(r => r.lastIndexOf('#')));
+  return used.map(r => r.slice(l, rr + 1));
+}
+window.bake = bake;
+</script>

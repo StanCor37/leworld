@@ -63,26 +63,22 @@
   // ---------------------------------------------------------------- title
   function drawLogo(ctx, cx, y, t) {
     const bob = Math.round(Math.sin(t * 2) * 1.5);
-    const lw = F.width('LEWORLD', 3);
-    // chunky outline, pink drop shadow, then the gold letters
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [3, 4], [4, 3], [4, 4], [2, 4], [4, 2]])
-      F.draw(ctx, 'LEWORLD', cx + dx, y + dy + bob, { color: P.k, scale: 3, align: 'center' });
-    F.draw(ctx, 'LEWORLD', cx + 2, y + 2 + bob, { color: '#c9306a', scale: 3, align: 'center' });
-    F.draw(ctx, 'LEWORLD', cx, y + bob, { color: P.g, scale: 3, align: 'center' });
-    LW.Sprites.draw(ctx, 'heart', 0, cx + Math.ceil(lw / 2) + 4, y - 3 + bob, { topLeft: true });
-    F.draw(ctx, 'A FIRST DATE, ACROSS THE WORLD', cx, y + 27, { color: LW.CHROME.ink, align: 'center' });
+    // the web page's LeWorld wordmark in pixels: ink outline, game pink fill
+    const c = LW.Wordmark.draw(ctx, cx, y + bob);
+    LW.Sprites.draw(ctx, 'heart', 0, Math.round(cx + c.width / 2) + 1, y - 4 + bob, { topLeft: true });
+    F.draw(ctx, 'A FIRST DATE, ACROSS THE WORLD', cx, y + 33, { color: LW.CHROME.ink, align: 'center' });
   }
 
   function drawTitle(ctx, t, menu, info) {
     LW.pageBackdrop(ctx, t * 14, t, 0.35);
-    drawLogo(ctx, LW.VIEW_W / 2, 10, t);
+    drawLogo(ctx, LW.VIEW_W / 2, 4, t);
     const C = LW.VIEW_W / 2;
     LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - 114, 168, { rim: 'rgba(255,230,200,0.7)' });
     LW.Sprites.draw(ctx, 'chloe_wave', Math.floor(t * 3), C + 114, 168, { flip: true, rim: 'rgba(255,230,200,0.7)' });
     const n = menu.visible().length;
-    panel(ctx, C - 90, 48, 180, 4 + n * ROW + 3);
-    const note = menu.draw(ctx, C - 87, 51, 174, t);
-    const ny = 48 + 4 + n * ROW + 8;
+    panel(ctx, C - 90, 49, 180, 4 + n * ROW + 3);
+    const note = menu.draw(ctx, C - 87, 52, 174, t);
+    const ny = 49 + 4 + n * ROW + 8;
     if (note) F.wrap(note, 250).forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, ny + i * 9, { color: LW.CHROME.select, align: 'center' }));
     if (info.error) F.wrap(info.error, 230).forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, 138 + i * 9, { color: P.p, align: 'center', outline: P.k }));
     F.draw(ctx, 'PROGRESS IS SAVED ON THIS BROWSER AND DEVICE', LW.VIEW_W / 2, VH - 11, { color: LW.CHROME.soft, align: 'center' });
