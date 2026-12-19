@@ -13,10 +13,10 @@
   const STYLE = {
     // Out of Office shows landmarks in their real colours (lm.colors), paled toward the sky
     street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7', real: { to: '#dceeff', t: 0.25 } },
-    avenue: { body: '#6a4690', light: '#ffd56b', base: 138, label: '#ffd0e4' },
+    avenue: { body: '#6a4690', light: '#ffd56b', base: 138, label: '#ffd0e4', veil: { to: '#6a4690', t: 0.35 } },
     // The Long Way Round shows real colours too (green hills, grey rock, snow), paled by distance
     country: { body: '#5a6eb2', light: '#f4f6ff', base: 134, label: '#fff8e7', real: { to: '#dcefff', t: 0.25 } },
-    industrial: { body: '#5c3c44', light: '#ffb060', base: 138, label: '#ffd2a8' },
+    industrial: { body: '#5c3c44', light: '#ffb060', base: 138, label: '#ffd2a8', veil: { to: '#a8705a', t: 0.3 } },
     train: { body: '#52307a', light: '#e0c0ff', horizon: 84, label: '#f0d0ff' },
     // Almost There also shows real colours (lm.colors / painted landmarks), warmed by the sunset
     sunset: { body: '#8a3a6a', light: '#ffd56b', base: 142, label: '#ffe0b0', real: { to: '#f4a8a8', t: 0.3 } },

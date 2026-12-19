@@ -200,6 +200,20 @@ LW.LANDMARKS = [
   { id: 'hallgrims', name: 'HALLGRIMSKIRKJA', city: 'REYKJAVIK', country: 'Iceland', themes: ['street', 'country'], w: 46, h: 86,
     colors: { body: '#b8b8b4', light: '#ececea' },
     draw(g) { g.p([0, 86, 0, 72, 6, 72, 6, 58, 12, 58, 12, 42, 18, 42, 20, 12, 23, 0, 26, 12, 28, 42, 34, 42, 34, 58, 40, 58, 40, 72, 46, 72, 46, 86]); g.L(); g.r(22, 24, 2, 3); for (let y = 46; y < 84; y += 8) g.r(21, y, 4, 4); } },
+  // Erasmus Bridge, "the Swan": the bent white pylon with its fan of cables over the Maas,
+  // two back-stays, the pale blue deck and the piers.
+  { id: 'erasmus', name: 'ERASMUS BRIDGE', city: 'ROTTERDAM', country: 'Netherlands', themes: ['avenue', 'train'], w: 120, h: 70,
+    paint: true, flat: true,
+    draw(g) {
+      const white = '#eef2f6', sh = '#b8c4d0', deck = '#9ab0c4', cab = '#dce4ec', pier = '#8a8a8a';
+      const line = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * w / 2, ny = dx / l * w / 2; g.p([x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny]); };
+      g.F(pier); g.r(38, 58, 8, 12); g.r(100, 58, 4, 12); g.r(4, 58, 4, 12);
+      g.F(cab); for (let i = 0; i < 9; i++) line(46 - i * 0.2, 4 + i * 2.4, 60 + i * 7, 56, 0.6);
+      line(45, 6, 6, 56, 0.8); line(44, 10, 16, 56, 0.8);
+      g.F(white); g.p([36, 58, 43, 58, 45, 32, 49, 2, 46, 2, 40, 32]);
+      g.F(sh); g.p([41, 58, 43, 58, 45, 32, 49, 2, 47.5, 2, 43, 32]);
+      g.F(deck); g.r(0, 55, 120, 3); g.F(white); g.r(0, 55, 120, 0.8);
+    } },
   { id: 'kinderdijk', name: 'KINDERDIJK WINDMILL', city: 'NETHERLANDS', country: 'Netherlands', themes: ['country'], w: 40, h: 56,
     colors: { body: '#6a4a3a', light: '#f0e8d8' },
     draw(g) { g.p([12, 56, 28, 56, 24, 22, 16, 22]); g.d(20, 22, 4, 4); g.p([20, 20, 4, 4, 6, 2]); g.p([20, 20, 36, 4, 38, 6]); g.p([20, 20, 4, 36, 2, 34]); g.p([20, 20, 36, 36, 38, 34]); g.L(); g.r(18, 44, 4, 12); } },
@@ -252,11 +266,25 @@ LW.LANDMARKS = [
   { id: 'stonehenge', name: 'STONEHENGE', city: 'WILTSHIRE', country: 'UK', themes: ['country'], w: 56, h: 22,
     colors: { body: '#9a9488', light: '#c8c4b8' },
     draw(g) { for (const x of [2, 14, 30, 42]) g.r(x, 6, 8, 16); g.r(0, 2, 24, 5); g.r(28, 2, 24, 5); g.r(52, 10, 4, 12); } },
+  // Atomium: nine shining steel spheres (an iron crystal magnified) joined by steel tubes,
+  // with portholes in the top sphere, on its central tube and slanted bipod legs.
   { id: 'atomium', name: 'ATOMIUM', city: 'BRUSSELS', country: 'Belgium', themes: ['industrial'], w: 52, h: 74,
+    paint: true, flat: true,
     draw(g) {
+      const steel = '#cdd2da', shade = '#8a909c', hi = '#ffffff', tube = '#a8aeb8', dk = '#4a5060';
       const pts = [[26, 8], [8, 26], [44, 26], [26, 30], [8, 50], [44, 50], [26, 54]];
-      g.r(24, 54, 4, 20); for (const [x, y] of pts) { g.p([26, 30, x - 1, y, x + 1, y]); g.p([26, 30, x, y - 1, x, y + 1]); }
-      for (const [x, y] of pts) g.c(x, y, 6); g.L(); for (const [x, y] of pts) g.r(x - 2, y - 3, 2, 2);
+      const line = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * w / 2, ny = dx / l * w / 2; g.p([a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny, b[0] - nx, b[1] - ny, a[0] - nx, a[1] - ny]); };
+      g.F(tube);
+      line([26, 56], [26, 74], 3); line([8, 54], [5, 74], 1.6); line([10, 54], [13, 74], 1.6); line([44, 54], [47, 74], 1.6); line([42, 54], [39, 74], 1.6);
+      for (const q of pts) if (q !== pts[3]) line(pts[3], q, 2.2);
+      for (const [a, b] of [[0, 1], [0, 2], [1, 4], [2, 5], [4, 6], [5, 6]]) line(pts[a], pts[b], 2);
+      g.F(dk); g.r(0, 72, 52, 2);
+      for (const [x, y] of pts) {
+        g.F(shade); g.c(x, y, 6.2);
+        g.F(steel); g.c(x - 0.8, y - 0.8, 5.2);
+        g.F(hi); g.r(x - 3.2, y - 3.6, 2, 1.6);
+      }
+      g.F(dk); for (let x = 21; x < 32; x += 2.2) g.r(x, 8, 1.2, 1.2);
     } },
   { id: 'palacecult', name: 'PALACE OF CULTURE', city: 'WARSAW', country: 'Poland', themes: ['industrial'], w: 56, h: 94,
     draw(g) { g.r(2, 70, 52, 24); g.r(10, 52, 36, 20); g.r(16, 34, 24, 20); g.r(20, 20, 16, 16); g.p([22, 20, 34, 20, 28, 6]); g.r(27.5, 0, 1, 8); g.L(); for (let y = 56; y < 90; y += 6) for (let x = 14; x < 44; x += 5) g.r(x, y, 2, 2); } },
@@ -465,6 +493,80 @@ LW.LANDMARKS = [
       g.F('#d8b070'); g.r(6, 43, 12, 5); g.r(16, 38.5, 4.5, 5.5); g.r(18, 46, 5, 2);
       g.F(sh); g.r(16, 40, 1, 4); g.r(6, 46, 12, 2); g.F('#7a5a34'); g.r(19.5, 40.5, 0.8, 1);
     } },
+  // Kilimanjaro: Kibo's broad flat summit with its glaciers, jagged Mawenzi to the left,
+  // savanna foothills and an acacia.
+  { id: 'kilimanjaro', name: 'KILIMANJARO', city: 'KILIMANJARO', country: 'Tanzania', themes: ['country'], w: 120, h: 46,
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#7a7060'); g.p([0, 46, 20, 36, 30, 28, 34, 20, 36, 24, 38, 18, 41, 25, 46, 26, 60, 14, 72, 10, 88, 10, 100, 16, 120, 46]);
+      g.F('#5e5648'); g.p([88, 10, 100, 16, 120, 46, 96, 46, 92, 24]); g.p([38, 18, 41, 25, 46, 26, 40, 30]);
+      g.F('#ffffff'); g.p([64, 12, 72, 10, 88, 10, 95, 13.5, 90, 15, 86, 13, 82, 16.5, 78, 13, 74, 16, 69, 13]); g.p([36, 23, 38, 18, 39.5, 21]);
+      g.F('#7a9a4a'); g.p([0, 46, 14, 40, 40, 38, 70, 40, 100, 38, 120, 46]);
+      g.F('#3e5a2e'); g.r(16, 37, 1, 9); g.e(16, 36.5, 7, 1.8); g.r(104, 39, 1, 7); g.e(104, 38.6, 5, 1.4);
+    } },
+  // The Great Mosque of Djenne: the world's largest mud-brick building, three tall towers
+  // with ostrich-egg finials, pointed buttresses and rows of palm-wood toron sticking out.
+  { id: 'djenne', name: 'GREAT MOSQUE', city: 'DJENNE', country: 'Mali', themes: ['sunset', 'train'], w: 76, h: 46,
+    paint: true, flat: true,
+    draw(g) {
+      const mud = '#b8865a', sh = '#94683e', dk = '#5a3a24', lt = '#d8a878';
+      g.F(mud); g.r(0, 22, 76, 24);
+      for (const x of [4, 24, 30, 48, 54, 72]) { g.r(x - 1.5, 15, 3, 31); g.p([x - 1.5, 15, x, 11, x + 1.5, 15]); }
+      for (const x of [14, 38, 62]) { g.r(x - 5, 9, 10, 37); g.d(x, 9.4, 5, 4); }
+      g.F(sh); for (const x of [14, 38, 62]) g.r(x + 2.5, 8, 2.5, 38); g.r(0, 42, 76, 4);
+      g.F(lt); for (const x of [14, 38, 62]) { g.c(x, 3.4, 1.2); g.r(x - 5, 9, 1, 37); }
+      g.F(dk); for (const y of [17, 26, 35]) for (let x = 1; x < 76; x += 3) g.r(x, y + ((x * 7) % 3 === 0 ? 0 : 1), 1, 1);
+      g.r(36, 36, 4, 10);
+    } },
+  // Victoria Falls (Mosi-oa-Tunya, "the smoke that thunders"): a mile of white water pouring
+  // off a basalt cliff into the gorge, spray rising, a rainbow in the mist.
+  { id: 'victoriafalls', name: 'VICTORIA FALLS', city: 'VICTORIA FALLS', country: 'Zimbabwe', themes: ['country'], w: 110, h: 44,
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#5e5040'); g.r(0, 9, 110, 31);
+      g.F('#4a7a3a'); g.r(0, 6, 110, 4); for (let x = 3; x < 110; x += 9) g.e(x, 6, 3.4, 2.2);
+      g.F('#eef4f8'); for (let x = 1; x < 108; x += 4) g.r(x + (x % 3), 10, 2.6 - (x % 5) * 0.2, 30);
+      g.F('#c8d8e2'); for (let x = 3; x < 108; x += 4) g.r(x, 12, 0.6, 26);
+      g.F('#e8f0f4'); for (const [x, r] of [[12, 6], [30, 7], [50, 8], [72, 7], [94, 6]]) g.e(x, 41, r * 1.6, r * 0.8);
+      for (const [x, y] of [[20, 32], [44, 30], [66, 31], [88, 33]]) g.c(x, y, 3);
+      const bow = ['#e86a6a', '#f0c060', '#7ac07a', '#6a8ad8'];
+      bow.forEach((col, i) => { g.F(col); for (let a = 0.15; a < Math.PI - 0.15; a += 0.08) g.r(70 + Math.cos(a) * (16 - i), 42 - Math.sin(a) * (14 - i), 1, 1); });
+    } },
+  // The Avenue of the Baobabs near Morondava: giant bottle-trunked trees with little crowns
+  // along a red dirt road.
+  { id: 'baobabs', name: 'AVENUE OF THE BAOBABS', city: 'MORONDAVA', country: 'Madagascar', themes: ['sunset', 'country'], w: 90, h: 56,
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#c08a5a'); g.r(0, 52, 90, 4); g.F('#d8a070'); g.r(0, 52, 90, 1);
+      for (const [x, h, w] of [[10, 44, 7], [30, 52, 8], [54, 40, 6], [76, 48, 7]]) {
+        const top = 52 - h;
+        g.F('#9a6a4a'); g.p([x - w / 2 - 1, 52, x - w / 2, top + 6, x + w / 2, top + 6, x + w / 2 + 1, 52]);
+        g.F('#7a5034'); g.p([x + w / 4, 52, x + w / 4, top + 6, x + w / 2, top + 6, x + w / 2 + 1, 52]);
+        g.F('#8a5e40'); g.p([x - 1, top + 7, x - 5, top + 1, x - 4, top, x, top + 5]); g.p([x + 1, top + 7, x + 5, top + 1, x + 6, top + 2, x + 2, top + 7]); g.r(x - 0.5, top - 1, 1, 7);
+        g.F('#4a6a3a'); g.e(x - 4.5, top, 3, 1.6); g.e(x + 5.5, top + 1, 3, 1.6); g.e(x, top - 1.5, 3, 1.6);
+      }
+    } },
+  // Abu Simbel: the rock-cut temple of Ramesses II, four seated colossi (one broken, its
+  // head and torso fallen at its feet) either side of the doorway, baboons along the top.
+  { id: 'abusimbel', name: 'ABU SIMBEL', city: 'ASWAN', country: 'Egypt', themes: ['train', 'sunset'], w: 92, h: 44,
+    paint: true, flat: true,
+    draw(g) {
+      const sand = '#d4a870', sh = '#b0844e', dk = '#6a4a2a', lt = '#e8c490';
+      g.F(sh); g.p([0, 44, 2, 6, 90, 6, 92, 44]);
+      g.F(sand); g.p([3, 44, 5, 8, 87, 8, 89, 44]);
+      g.F(dk); for (let x = 6; x < 87; x += 3) g.r(x, 6.5, 1.4, 1.2); g.r(43.5, 30, 5, 14);
+      [12, 30, 62, 80].forEach((x, i) => {
+        g.F('#94663a'); g.r(x - 7, 9, 14, 35);
+        g.F(sand);
+        if (i === 1) { g.r(x - 4, 30, 8, 2); g.F(lt); g.r(x - 7, 40, 7, 4); g.r(x + 1, 41, 4, 3); g.F(sand); }
+        else {
+          g.r(x - 3, 10, 6, 6); g.r(x - 1.5, 6.5, 3, 3.6); g.p([x - 4.6, 11, x - 3, 19, x - 3, 11]); g.p([x + 4.6, 11, x + 3, 19, x + 3, 11]);
+          g.r(x - 4.5, 16, 9, 11); g.F(lt); g.r(x - 2, 11, 3, 4); g.r(x - 4.5, 16, 2, 11); g.F(dk); g.r(x - 1.6, 12, 0.8, 0.8); g.r(x + 0.8, 12, 0.8, 0.8); g.F(sand);
+        }
+        g.r(x - 5, 26, 10, 4); g.r(x - 4, 30, 3, 14); g.r(x + 1, 30, 3, 14);
+        g.F(lt); g.r(x - 4, 26, 1, 18); g.F(dk); g.r(x - 0.5, 31, 1, 13);
+      });
+    } },
   // ---------------------------------------------------------------- the Americas
   // Willis Tower: black bundled tubes stepping back, with its two white-tipped antennas.
   { id: 'willis', name: 'WILLIS TOWER', city: 'CHICAGO', country: 'USA', themes: ['avenue'], w: 30, h: 114,
@@ -603,6 +705,32 @@ LW.LANDMARKS = [
   { id: 'machupicchu', name: 'MACHU PICCHU', city: 'CUSCO', country: 'Peru', themes: ['country'], w: 90, h: 64,
     colors: { body: '#4e7a4a', light: '#d0c8b4' },
     draw(g) { g.p([0, 64, 20, 44, 40, 40, 52, 30, 60, 6, 66, 2, 72, 10, 76, 30, 90, 64]); g.L(); for (let i = 0; i < 5; i++) g.r(16 + i * 4, 48 + i * 3, 26 - i * 2, 1); } },
+  // Torres del Paine: the three granite towers above their massif, snowfields, and the
+  // turquoise glacial lake below.
+  { id: 'torrespaine', name: 'TORRES DEL PAINE', city: 'PATAGONIA', country: 'Chile', themes: ['country'], w: 90, h: 64,
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#8a8a92'); g.p([30, 40, 32, 10, 36, 4, 40, 10, 41, 40]); g.p([42, 40, 44, 6, 47, 0, 50, 5, 52, 40]); g.p([54, 40, 56, 12, 59, 8, 62, 14, 63, 40]);
+      g.F('#6a6a74'); g.p([37, 40, 36, 4, 40, 10, 41, 40]); g.p([48, 40, 47, 0, 50, 5, 52, 40]); g.p([60, 40, 59, 8, 62, 14, 63, 40]);
+      g.F('#ffffff'); g.r(35, 4, 2, 2); g.r(46, 0.5, 2, 2); g.r(58, 8.5, 2, 2);
+      g.F('#5a5a50'); g.p([0, 64, 10, 46, 24, 38, 66, 38, 80, 46, 90, 64]);
+      g.F('#ffffff'); g.p([20, 42, 28, 38, 34, 40, 26, 44]); g.p([60, 40, 68, 39, 74, 44, 64, 43]);
+      g.F('#4a8a50'); g.p([0, 64, 6, 56, 20, 58, 40, 56, 60, 58, 80, 55, 90, 64]);
+      g.F('#5ab8c8'); g.r(8, 60, 74, 4); g.F('#a8e0ea'); g.r(8, 60, 74, 1);
+    } },
+  // Angel Falls, the world's highest waterfall, plunging in a white ribbon off the sheer
+  // red cliffs of the Auyan-tepui table mountain into the jungle.
+  { id: 'angelfalls', name: 'ANGEL FALLS', city: 'CANAIMA', country: 'Venezuela', themes: ['country'], w: 70, h: 90,
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#8a5a4a'); g.p([2, 90, 6, 22, 10, 9, 60, 9, 64, 22, 68, 90]);
+      g.F('#6a4234'); g.p([50, 9, 60, 9, 64, 22, 68, 90, 54, 90]); for (const x of [14, 22, 44]) g.r(x, 14, 1, 60);
+      g.F('#4a7a40'); g.r(10, 6.5, 50, 3); g.e(20, 7, 6, 1.6); g.e(46, 7, 7, 1.6);
+      g.F('#f4f8fa'); g.r(33, 9, 2.4, 30); g.r(33.6, 42, 2, 24); g.r(34, 69, 1.6, 9);
+      g.F('#dce8ee'); g.r(35, 12, 0.6, 60);
+      g.F('#eef4f6'); g.e(35, 82, 9, 4); g.c(30, 79, 3); g.c(40, 80, 3);
+      g.F('#2e6a3a'); g.p([0, 90, 4, 84, 12, 86, 20, 82, 26, 86, 44, 85, 52, 82, 60, 86, 70, 84, 70, 90]);
+    } },
   // Sydney Opera House: white tiled shells in two groups (Concert Hall, Joan Sutherland
   // Theatre) plus the little restaurant shell, glass walls under their mouths, on the podium.
   { id: 'opera', name: 'SYDNEY OPERA HOUSE', city: 'SYDNEY', country: 'Australia', themes: ['sunset', 'avenue'], w: 96, h: 40,
