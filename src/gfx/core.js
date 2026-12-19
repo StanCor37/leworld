@@ -14,7 +14,9 @@ LW.HUD_H = 20;          // height of the in-game top bar
 // plum, the page's electric blue for selections and its lavender for their edge.
 LW.CHROME = { panel: '#262c40', panelHi: '#3c4562', select: '#2b3bff', selectEdge: '#c9d2e7', splash: '#c9d2e7',
   // the web page's own tokens, for menu and story screens
-  page: '#c9d2e7', cream: '#fcf6e7', ink: '#1a1423', soft: '#5a6380', line: '#a9b4d4' };
+  page: '#c9d2e7', cream: '#fcf6e7', ink: '#1a1423', soft: '#5a6380', line: '#a9b4d4',
+  // pink for labels on cream panels (the game pink is too light there: 2.2:1; this is 4.7:1)
+  pinkInk: '#c9306a' };
 // Backdrop for menu and story screens: the lavender Out of Office street under a soft page-lavender wash.
 LW.pageBackdrop = function (ctx, cam, t, wash) {
   LW.Backgrounds.draw(ctx, 'street', cam, t);

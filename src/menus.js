@@ -108,7 +108,7 @@
     panel(ctx, ox + 14, 6, 292, 168);
     F.draw(ctx, 'HOW TO PLAY', LW.VIEW_W / 2, 12, { color: P.g, scale: 2, align: 'center', outline: P.k });
     (LW.Touch && LW.Touch.enabled ? TOUCH_CONTROLS : CONTROLS).forEach(([k, v], i) => {
-      F.draw(ctx, k, ox + 26, 34 + i * 11, { color: P.p });
+      F.draw(ctx, k, ox + 26, 34 + i * 11, { color: LW.CHROME.pinkInk });
       F.draw(ctx, v, ox + 84, 34 + i * 11, { color: LW.CHROME.ink });
     });
     F.draw(ctx, LW.Touch && LW.Touch.enabled ? 'KEYBOARD WORKS TOO: ARROWS + SPACE' : 'PHONES: ON-SCREEN BUTTONS, LANDSCAPE', LW.VIEW_W / 2, 103, { color: LW.CHROME.select, align: 'center' });
@@ -133,7 +133,7 @@
     const h = 30 + lines.length * 9 + c.menu.visible().length * ROW;
     const y = Math.round(VH / 2 - h / 2);
     panel(ctx, LW.VIEW_W / 2 - 120, y, 240, h);
-    F.draw(ctx, c.title || 'ARE YOU SURE?', LW.VIEW_W / 2, y + 6, { color: P.p, align: 'center' });
+    F.draw(ctx, c.title || 'ARE YOU SURE?', LW.VIEW_W / 2, y + 6, { color: LW.CHROME.pinkInk, align: 'center' });
     lines.forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, y + 17 + i * 9, { color: LW.CHROME.ink, align: 'center' }));
     c.menu.draw(ctx, LW.VIEW_W / 2 - 40, y + 22 + lines.length * 9, 80, t);
   }
