@@ -5,7 +5,6 @@
 // Genex Tower. The Pontiff's Palace hangs them as framed paintings.
 (function () {
   const PARALLAX = 0.22;            // between the far skyline and the mid layer
-  const GAP = 200;                  // spacing between landmarks in layer pixels
 
   // Per level look: silhouette, lit windows, where the base sits, label colour.
   // Bodies are mid-tones: darker than the sky, lighter than the skylines in front, so they
@@ -101,29 +100,38 @@
   function shuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   // Returns the landmarks for one level, with their x positions in the landmark layer.
-  function pick(def, adv, levelPw) {
+  // One landmark per level. Level 1 shows Zoe's home country, the last level Chloe's, Red Flag
+  // District shows Genex Tower; every other level draws one at random from its theme's pool.
+  // No landmark repeats between the levels of one adventure.
+  function choose(def, adv) {
     const all = LW.LANDMARKS || [];
-    const theme = def.theme;
     const seed = (adv && adv.countries ? adv.countries.hunter.name + adv.countries.chloe.name : 'x') + def.id;
     const rnd = LW.rng(hash(seed) || 1);
-    const fromCountry = name => all.filter(l => l.country === name);
-    let first = [], last = [];
-    if (adv && adv.countries) {
-      if (def.order === 0) first = shuffle(fromCountry(adv.countries.hunter.name), rnd).slice(0, 1);
-      if (def.order === 6) last = shuffle(fromCountry(adv.countries.chloe.name), rnd).slice(0, 1);
+    const used = new Set();
+    for (const k of (LW.LEVEL_ORDER || [])) {
+      const d = LW.LEVELS[k];
+      if (d && d.order < def.order) { const c = choose(d, adv); if (c) used.add(c.id); }
     }
-    if (theme === 'industrial') first = first.concat(all.filter(l => l.id === 'genex'));
-    const fixed = new Set(first.concat(last).map(l => l.id));
-    const pool = shuffle(all.filter(l => l.themes.includes(theme) && !fixed.has(l.id)), rnd);
+    const free = list => shuffle(list.filter(l => !used.has(l.id)), rnd);
+    const last = LW.LEVEL_ORDER ? LW.LEVEL_ORDER.length - 1 : 6;
+    const home = adv && adv.countries && (def.order === 0 ? adv.countries.hunter.name : def.order === last ? adv.countries.chloe.name : null);
+    let lm = home && free(all.filter(l => l.country === home))[0];
+    if (!lm && def.theme === 'industrial') lm = free(all.filter(l => l.id === 'genex'))[0];
+    return lm || free(all.filter(l => l.themes.includes(def.theme)))[0] || null;
+  }
+
+  function pick(def, adv, levelPw) {
+    const lm = choose(def, adv);
+    if (!lm) return [];
     const span = (levelPw || 4000) * PARALLAX + LW.VIEW_W;
-    const n = Math.max(3, Math.min(10, Math.floor((span - 160) / GAP) + 1));
-    const chosen = first.concat(pool.slice(0, Math.max(0, n - first.length - last.length)), last);
-    if (theme === 'palace') {
+    const last = LW.LEVEL_ORDER ? LW.LEVEL_ORDER.length - 1 : 6;
+    // Home landmark greets Zoe on the first screen, Chloe's waits near the end, others mid-level.
+    let x = def.order === 0 ? Math.round(LW.VIEW_W * 0.65) : def.order === last ? Math.round(span - LW.VIEW_W * 0.6) : Math.round(span * 0.5);
+    if (def.theme === 'palace') {
       // paintings hang in the gaps between the stained-glass windows
-      return chosen.map((lm, i) => ({ lm, x: 102 + 110 * (1 + i * 3) }));
+      const k = Math.max(0, Math.round((x - 212) / 330)); x = 102 + 110 * (1 + k * 3);
     }
-    const step = chosen.length > 1 ? (span - 220) / (chosen.length - 1) : 0;
-    return chosen.map((lm, i) => ({ lm, x: Math.round(150 + i * step + (rnd() - 0.5) * 30) }));
+    return [{ lm, x }];
   }
 
   // ---------------------------------------------------------------- drawing

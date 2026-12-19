@@ -619,16 +619,15 @@ test('Every level theme has its own pool of landmarks', () => {
   const themes = [...new Set(LW.LEVEL_ORDER.map(k => LW.LEVELS[k].theme))];
   return [themes.every(t => (by[t] || 0) >= 5), themes.map(t => t + ' ' + (by[t] || 0)).join(', ')];
 });
-test('Levels pick distinct landmarks; Red Flag District always has Genex Tower', () => {
-  const adv = { countries: { hunter: { name: 'Serbia' }, chloe: { name: 'Japan' } } };
-  let ok = true; const notes = [];
+test('One landmark per level, none repeated in an adventure; Red Flag District shows Genex Tower', () => {
+  const adv = { countries: { hunter: { name: 'France' }, chloe: { name: 'Japan' } } };
+  let ok = true; const seen = new Set(), notes = [];
   for (const k of LW.LEVEL_ORDER) {
-    const def = LW.LEVELS[k], lvl = new LW.Level(def);
-    const picks = LW.Landmarks.pick(def, adv, lvl.pw);
-    const ids = picks.map(p => p.lm.id);
-    if (new Set(ids).size !== ids.length || ids.length < 3) ok = false;
-    if (def.theme === 'industrial' && !ids.includes('genex')) ok = false;
-    notes.push(k + ':' + ids.length);
+    const def = LW.LEVELS[k], picks = LW.Landmarks.pick(def, adv, new LW.Level(def).pw);
+    if (picks.length !== 1 || seen.has(picks[0].lm.id)) ok = false;
+    if (picks[0]) seen.add(picks[0].lm.id);
+    if (def.theme === 'industrial' && picks[0] && picks[0].lm.id !== 'genex') ok = false;
+    notes.push(k + ':' + (picks[0] ? picks[0].lm.id : '-'));
   }
   return [ok, notes.join(' ')];
 });
