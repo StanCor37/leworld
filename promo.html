@@ -39,12 +39,12 @@
   .body { max-width: 40ch; font-size: 17px; }
 
   /* ---------- fixed layers ---------- */
-  #drift { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: .9; }
+  #drift { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: .9; transition: opacity .4s steps(4); }
   #trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; }
   main { position: relative; z-index: 1; }
 
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
-        padding: 16px var(--pad); }
+        padding: 16px var(--pad); background: var(--base); }
   nav .links { display: flex; gap: clamp(12px, 2.4vw, 32px); }
   nav a { text-decoration: none; }
   nav a:hover { background: var(--acid); }
@@ -65,7 +65,7 @@
   .orn { position: absolute; z-index: 3; pointer-events: none; }
 
   /* ---------- HERO + JOURNEY (one pinned run, no backgrounds) ---------- */
-  #run { position: relative; height: 830vh; }
+  #run { position: relative; height: 420vh; }
   #run .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
   #heroType { position: absolute; left: var(--pad); right: var(--pad); top: 76px; z-index: 2; will-change: transform, clip-path; }
   #heroType .kicker { display: flex; justify-content: space-between; gap: 16px; }
@@ -77,7 +77,7 @@
   #heroType .sub .mono { font-size: .6em; }
 
   #lvl { position: absolute; left: var(--pad); right: var(--pad); top: 76px; z-index: 2; visibility: hidden; }
-  #lvlBar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 18px; }
+  #lvlBar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 0 18px; }
   #lvlBar i { height: 4px; background: rgba(26, 20, 35, .15); }
   #lvlBar i.done { background: var(--ink); }
   #lvlBar i.now { background: var(--blue); }
@@ -86,6 +86,14 @@
   #lvl .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 4vh; align-items: start; }
   #lvl .clash { font-size: clamp(22px, 2.8vw, 42px); line-height: 1.12; letter-spacing: -.03em; }
   #lvl .clash .mono { font-size: .62em; }
+  /* stretch change: old text wipes out in pixel steps, new text wipes in, staggered */
+  #lvl.out .sw { animation: swOut .24s steps(4) forwards; }
+  #lvl.in .sw { animation: swIn .5s steps(8) both; }
+  #lvl.in #lvName { animation-delay: .06s; }
+  #lvl.in #lvClash { animation-delay: .16s; }
+  #lvl.in #lvDesc { animation-delay: .24s; }
+  @keyframes swOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+  @keyframes swIn { from { clip-path: inset(0 100% 0 0); transform: translateX(-10px); } to { clip-path: inset(0 0 0 0); transform: none; } }
 
   #strip { position: absolute; left: var(--pad); right: var(--pad); bottom: 7vh; z-index: 1; }
   #runCv { width: 100%; height: auto; }
@@ -93,6 +101,8 @@
   #run .pin a { cursor: pointer; }
   #strip .under { gap: 16px; flex-wrap: wrap; }
   #strip .under { display: flex; justify-content: space-between; margin-top: 12px; }
+  #throwHint.ping { animation: ping .9s steps(2) 3; }
+  @keyframes ping { 50% { background: var(--blue); color: #fff; } }
   #scrollHint b { display: inline-block; animation: bob 1s steps(2) infinite; }
   @keyframes bob { 50% { transform: translateY(4px); } }
 
@@ -122,6 +132,7 @@
   .card:nth-child(3n+2) h3 { font-family: var(--serif); font-style: italic; letter-spacing: -.02em; }
   .card:nth-child(3n) h3 { font-family: var(--mono); text-transform: uppercase; font-size: clamp(26px, 3.2vw, 46px); letter-spacing: -.02em; }
   .card p { margin-top: 14px; max-width: 36ch; }
+  .card h3 .pr { display: inline-block; margin-left: .6em; vertical-align: .9em; padding: 2px 6px; border: 1px solid currentColor; font-style: normal; letter-spacing: .06em; }
   .card .weak { margin-top: 14px; }
 
   /* books */
@@ -171,6 +182,7 @@
     #shotWrap, #play .how, #about .cols, .secHead, #lvl .cols, #heroType .row { grid-template-columns: 1fr; display: grid; }
     #lvl .cols { gap: 16px; }
     #lvl .cols .body { font-size: 15px; }
+    #lvl .row1 { flex-direction: column; gap: 4px; }
     nav .links a:not(.play) { display: none; }
     #run .pin > .orn { display: none; }
   }
@@ -204,23 +216,23 @@
             <span class="hl">the whole planet</span>
             <span class="serif">for a first date.</span>
           </div>
-          <p class="body">Hunter matched with Chloe. Small problem: she lives on another continent. So he packs a drill, laces up his sensible boots and runs there.</p>
+          <p class="body">Zoe matched with Chloe. Small problem: Chloe lives on another continent. So Zoe packs a drill, laces up her sensible boots and runs there.</p>
         </div>
       </div>
 
       <div id="lvl">
-        <div id="lvlBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="row1 label"><span id="lvNum">Level 01 / 07</span><span id="lvFoe">Foe: the ex</span></div>
-        <h2 class="disp name glitch" id="lvName">Out of Office</h2>
+        <div id="lvlBar"><i></i><i></i><i></i></div>
+        <div class="row1 label"><span id="lvNum" class="sw">The journey · 01 / 03</span><span id="lvFoe" class="sw">In the way: the ex, a preacher</span></div>
+        <h2 class="disp name sw" id="lvName">Out of Office</h2>
         <div class="cols">
-          <div class="clash" id="lvClash"></div>
-          <p class="body" id="lvDesc"></p>
+          <div class="clash sw" id="lvClash"></div>
+          <p class="body sw" id="lvDesc"></p>
         </div>
       </div>
 
       <div id="strip">
         <canvas id="runCv" width="400" height="96"></canvas>
-        <div class="under label"><span id="kmOut">0 km travelled</span><span id="downOut"></span><span id="playHint"><span class="hl-acid" id="throwHint">Click or F: throw male loneliness</span> · Space: jump <span id="scrollHint">· Scroll to travel <b>↓</b></span></span></div>
+        <div class="under label"><span id="kmOut">0 km travelled</span><span id="downOut"></span><span id="playHint"><span class="hl-acid" id="throwHint">Click or F: throw male loneliness</span> · W / ↑: jump <span id="scrollHint">· Scroll to travel <b>↓</b></span></span></div>
       </div>
     </div>
   </section>
@@ -228,9 +240,9 @@
   <section class="sec" id="about">
     <p class="lead"><span class="mono">The oldest quest:</span> getting to <span class="serif">the first date.</span> Now with <span class="hl">a pontiff</span> in the way.</p>
     <div class="cols">
-      <div><span class="label">01 — Run</span><p>Seven hand-drawn levels, from Hunter's office to a café at sunset. Platforms move, vanish and fall. Signs swing. Spikes pop up when you least want them.</p></div>
+      <div><span class="label">01 — Run</span><p>Seven hand-drawn levels, from Zoe's office to a café at sunset. Platforms move, vanish and fall. Signs swing. Spikes pop up when you least want them.</p></div>
       <div><span class="label">02 — Read</span><p>Every collectible is a real feminist book, from de Beauvoir to bell hooks. Collect three and you can fire. Finish the game and you get the reading list.</p></div>
-      <div><span class="label">03 — Text</span><p>Between levels, Chloe texts. She is funny, supportive and saving him a croissant. Whether that means what Hunter thinks it means is another matter.</p></div>
+      <div><span class="label">03 — Text</span><p>Between levels, Chloe texts. She is funny, supportive and saving Zoe a croissant. Whether that means what Zoe thinks it means is another matter.</p></div>
     </div>
     <div id="stats">
       <div><b>7</b><span class="label">levels</span></div>
@@ -245,7 +257,7 @@
     <div class="secHead">
       <h2 class="disp wipe">Cast</h2>
       <div class="body">
-        <p>Everyone Hunter meets on the way, drawn pixel by pixel in code. No image files, just rows of coloured letters turned into people.</p>
+        <p>Everyone Zoe meets on the way, drawn pixel by pixel in code. No image files, just rows of coloured letters turned into people.</p>
         <p>Scroll slowly. They <span class="hl">assemble</span> as you arrive.</p>
       </div>
     </div>
@@ -256,7 +268,7 @@
     <div class="secHead">
       <h2 class="disp wipe"><span class="serif">Books</span></h2>
       <div class="body">
-        <p>Fifty of them, scattered across the world. Each pickup shows its title and author, so by the end of the trip Hunter has read more than most of the men he jumped over.</p>
+        <p>Fifty of them, scattered across the world. Each pickup shows its title and author, so by the end of the trip Zoe has read more than most of the men she jumped over.</p>
         <p>Lispector, de Beauvoir, Friedan, Angela Davis, <span class="serif">and forty-six more.</span></p>
       </div>
     </div>
@@ -266,7 +278,7 @@
       <div>
         <span class="label">Special attack</span>
         <h3 class="disp">Tools charge <span class="serif">the shot.</span></h3>
-        <p class="body">Drill, hammer, wrench, saw. Pick up three and Hunter throws <span class="hl">male loneliness</span>, a sulky little ball that writes its own name in the air as it flies.</p>
+        <p class="body">Drill, hammer, wrench, saw. Pick up three and Zoe throws <span class="hl">male loneliness</span>, a sulky little ball that writes its own name in the air as it flies.</p>
       </div>
       <canvas id="shotCv" width="400" height="70"></canvas>
     </div>
@@ -278,8 +290,8 @@
       <div class="body"><p>Between levels the phone buzzes. A few messages from the road, unedited.</p></div>
     </div>
     <blockquote class="quote serif wipe">“I'd never throw a compliment. I'd <span class="hl" style="font-style:normal;font-family:var(--sans)">hand-deliver</span> it.”<cite>Chloe — after Unsolicited Avenue</cite></blockquote>
-    <blockquote class="quote wipe">Sensible. Muddy. <span class="serif">Emotionally supportive.</span><cite>Hunter, on his boots — after The Long Way Round</cite></blockquote>
-    <blockquote class="quote wipe"><span class="mono" style="font-size:.6em">A man in a hat</span> judged me for <span class="hl">300 km.</span><cite>Hunter — on The Judgement Express</cite></blockquote>
+    <blockquote class="quote wipe">Sensible. Muddy. <span class="serif">Emotionally supportive.</span><cite>Zoe, on her boots — after The Long Way Round</cite></blockquote>
+    <blockquote class="quote wipe"><span class="mono" style="font-size:.6em">A man in a hat</span> judged me for <span class="hl">300 km.</span><cite>Zoe — on The Judgement Express</cite></blockquote>
     <blockquote class="quote serif wipe">Next stop a palace?? Are you a <span class="hl" style="font-style:normal;font-family:var(--sans)">princess</span> now<cite>Chloe — before The Pontiff's Palace</cite></blockquote>
   </section>
 
@@ -300,7 +312,7 @@
     <div class="secHead">
       <h2 class="disp wipe">End<span class="serif">ing</span></h2>
       <div class="body">
-        <p>He crosses the world. He reaches the café. She saved him a seat, and a croissant, and has something to tell him.</p>
+        <p>Zoe crosses the world. She reaches the café. Chloe saved her a seat, and a croissant, and has something to tell her.</p>
         <p class="label" style="margin-top:1.4em">Spoiler below. It dissolves in as you scroll.</p>
       </div>
     </div>
@@ -343,30 +355,25 @@ const ACID = '#7cff2b', BLUE = '#2b3bff';
 const smooth = (ctx, on) => { ctx.imageSmoothingEnabled = on; return ctx; };
 
 // ================================================================== LEVEL DATA
+// One mixed journey in three stretches: the backdrop shifts, the men in the way stay mixed.
+const MIX = [['ex_walk', 'ex_gesture'], ['preacher_idle', 'preacher_throw'], ['agitator_march', 'agitator_telegraph'], ['suitor_walk', 'suitor_throw'], ['ex_walk', 'ex_charge'], ['preacher_idle', 'preacher_throw'], ['agitator_march', 'agitator_telegraph']];
+// The agitator's placard (EU flag in a no-sign) on a pole, drawn behind him as in the game.
+function drawPlacard(ctx, px, fy, bob, rim) {
+  ctx.fillStyle = P.k; ctx.fillRect(px - 1, fy - 33 + bob, 3, 24);
+  ctx.fillStyle = P.b; ctx.fillRect(px, fy - 33 + bob, 1, 23);
+  S.draw(ctx, 'sign_eu_no', 0, px, fy - 30 + bob, rim ? { rim } : undefined);
+}
 const LEVELS = [
-  { th: 'street', foes: [['ex_walk', 'ex_gesture']], speed: 18, foe: 'Foe: the ex',
+  { th: 'street', foes: MIX, speed: 18, name: 'Leaving the office', foe: 'In the way: the ex, a preacher',
     clash: '<span class="hl">He flexes.</span> <span class="serif">Both biceps.</span> <span class="mono">Dramatically.</span>',
-    desc: "Hunter leaves the office, the city and his comfort zone in one jump. First obstacle: Chloe's ex, who blocks the pavement and answers every problem with his arms." },
-  { th: 'avenue', foes: [['suitor_walk', 'suitor_throw'], ['suitor2_walk', 'suitor2_throw']], speed: 18, foe: 'Foe: suitors',
-    clash: '<span class="mono">They throw</span> <span class="hl">hey beautiful.</span> <span class="serif">Literally.</span>',
-    desc: 'A boulevard of men who think a compliment is a projectile. Dodge the speech bubbles, collect the books they never read.' },
-  { th: 'country', foes: [['suitor_walk', 'suitor_throw'], ['inspector_walk', 'inspector_inspect']], speed: 16, foe: 'Foe: inspectors',
-    clash: '<span class="serif">Sensible boots.</span> <span class="hl">Muddy.</span> <span class="mono">Emotionally supportive.</span>',
-    desc: 'Bridges out, mud everywhere, and a man with a traffic cone who would like to see your paperwork. The boots were the right call.' },
-  { th: 'industrial', foes: [['agitator_march', 'agitator_telegraph']], speed: 22, foe: 'Foe: agitators',
-    clash: '<span class="mono">They had signs.</span> <span class="serif">Hunter had</span> <span class="hl">books.</span>',
-    desc: 'Factories, smoke and a march of loud men with louder megaphones. They wind up, then charge. Jump, and let them run past.' },
-  { th: 'train', foes: [['preacher_idle', 'preacher_throw'], ['inspector_walk', 'inspector_inspect']], speed: 10, foe: 'Foe: preachers',
+    desc: "Zoe leaves the office, the city and her comfort zone in one jump. Chloe's ex blocks the pavement and answers every problem with his arms." },
+  { th: 'train', foes: MIX, speed: 16, name: 'The long middle', foe: 'In the way: agitators, a man in a hat',
     clash: '<span class="serif">Judged for</span> <span class="hl">300 km</span> <span class="mono">by a man in a hat.</span>',
-    desc: 'A long train and a preacher who judges you carriage by carriage. Ride the roof, jump the gaps, mind the flying scrolls.' },
-  { th: 'palace', foes: [['pontiff_idle', 'pontiff_preach']], speed: 0, foe: 'Boss: the pontiff',
-    clash: '<span class="mono">Break the soapbox.</span> <span class="hl">Spiritually</span> <span class="serif">and physically.</span>',
-    desc: 'The final boss preaches from a soapbox in a hall of stained glass. Every shot of male loneliness chips a little more off the box.' },
-  { th: 'sunset', foes: [['ex_walk', 'ex_charge']], speed: 26, foe: 'Goal: the café', chloe: true,
+    desc: 'Trains, mud and men with opinions. A preacher judges her carriage by carriage. Male loneliness, it turns out, is the answer.' },
+  { th: 'sunset', foes: MIX, speed: 22, name: 'Almost there', foe: 'Goal: the café', chloe: true,
     clash: '<span class="serif">Look for</span> <span class="hl">the flannel.</span> <span class="mono">Almost there.</span>',
     desc: 'The café is in sight. The ex is back for a rematch. Chloe is waving from the door. Run.' }
 ];
-LEVELS.forEach(L => L.name = LW.Tiles.THEMES[L.th].label);
 const PICKS = ['book', 'tool_drill', 'book_teal', 'tool_hammer', 'book_orange', 'tool_wrench', 'book_pink', 'tool_saw'];
 
 // ================================================================== ORNAMENTS (acid-green pixel flourishes)
@@ -392,7 +399,6 @@ function addOrn(parent, kind, scale, css) {
   parent.appendChild(c);
   ORNS.push({ c, ctx: c.getContext('2d'), fr, ph: Math.random() * 3 });
 }
-addOrn($('#run .pin'), 'burst', 7, { right: '6vw', top: '30vh' });
 addOrn($('#about'), 'squig', 6, { right: '4vw', top: '10vh' });
 addOrn($('#cast'), 'star', 8, { left: '42vw', top: '16vh' });
 addOrn($('#books'), 'sparkle', 6, { right: '8vw', top: '12vh' });
@@ -422,7 +428,7 @@ function sizeRun() {
 }
 let cam = 0, curLvl = 0, prevLvl = null, trans = 1, hunterFlip = false, lvlShown = false;
 let HX = 120;
-// --- player state: Hunter throws male loneliness and can hop
+// --- player state: Zoe throws male loneliness and can hop
 const shots = [], downed = new Map();
 let fireT = 0, cool = 0, hopT = -1, defeated = 0;
 const DEFEAT = { ex: 'ex_defeat', suitor: 'suitor_defeat', suitor2: 'suitor2_defeat', agitator: 'agitator_defeat',
@@ -507,17 +513,17 @@ function updateMask(t) {
   m.clearRect(0, 0, RW, RH);
   m.drawImage(maskSmall, 0, 0, RW, RH);
 }
+const BAND_TOP = 34;              // strip rows above this stay empty page
 function drawBand(ctx, th, cam, t) {
   LW.Backgrounds.draw(smooth(tmpBg.getContext('2d'), false), th, cam, t);
   const bc = smooth(band.getContext('2d'), false);
   bc.globalCompositeOperation = 'source-over';
   bc.clearRect(0, 0, band.width, RH);
-  bc.drawImage(tmpBg, 0, 180 - RH - 12, RW, RH, 0, 0, RW, RH);
+  // a plain slice of the level: a clean band along the ground, no square pattern
+  const top = BAND_TOP;
+  bc.drawImage(tmpBg, 0, 180 - RH - 12 + top, RW, RH - top, 0, top, RW, RH - top);
   const T = 16, off = ((cam % T) + T) % T, k0 = Math.floor(cam / T);
   for (let i = 0; i * T - off < RW + T; i++) bc.drawImage(LW.Tiles.tile(th, 'top', ((k0 + i) * 7) & 3), i * T - off, GY);
-  bc.globalCompositeOperation = 'destination-in';
-  bc.drawImage(bandMask, 0, 0);
-  bc.globalCompositeOperation = 'source-over';
   ctx.drawImage(band, 0, 0);
 }
 
@@ -563,14 +569,14 @@ function drawActors(ctx, L, li, cam, t) {
   ctx.clearRect(0, 0, RW, RH);
   drawBand(ctx, L.th, cam, t);
   const bob = Math.round(Math.sin(t * 4) * 2), rim = LW.Backgrounds.rim(L.th);
-  // collectibles: sparkle as Hunter passes them
+  // collectibles: sparkle as Zoe passes them
   for (let k = Math.floor((cam - 60) / 110); k * 110 - cam < RW + 60; k++) {
     const sx = k * 110 + 60 - cam;
     if (sx < HX + 6 && sx > HX - 34) { S.draw(ctx, 'sparkle', Math.floor(t * 10), sx, GY - 22); continue; }
     if (sx <= HX - 34) continue;
     S.draw(ctx, PICKS[((k % 8) + 8) % 8], 0, sx, GY - 24 + bob);
   }
-  // foes walk toward Hunter; he hops over the ones still standing
+  // foes walk toward Zoe; she hops over the ones still standing
   let jumpY = 0, rising = true;
   for (const f of foeList(L, cam, t)) {
     const { sx, pair } = f, dx = sx - HX, key = li + ':' + f.k;
@@ -585,6 +591,7 @@ function drawActors(ctx, L, li, cam, t) {
       continue;
     }
     const anim = (dx > 40 && dx < 110 && Math.floor(t * 1.5 + f.k) % 2) ? pair[1] : pair[0];
+    if (anim.startsWith('agitator')) drawPlacard(ctx, Math.round(sx + 5), GY - lift, anim === 'agitator_march' ? Math.round(Math.sin(t * 6)) : -3, rim);
     S.draw(ctx, anim, Math.floor(t * 6), sx, GY - lift, { flip: true, rim });
     const h = Math.min(56, S.get(anim).height + lift + 8);
     if (dx > -18 && dx < 46) {
@@ -594,7 +601,7 @@ function drawActors(ctx, L, li, cam, t) {
   }
   if (hopT >= 0) { const u = hopT / 0.62, y = -Math.sin(u * Math.PI) * 46; if (y < jumpY) { jumpY = y; rising = u < 0.5; } }
   if (L.chloe) S.draw(ctx, Math.floor(t / 2) % 2 ? 'chloe_wave' : 'chloe_idle', Math.floor(t * 4), Math.round(RW * 0.88), GY, { flip: true, rim });
-  // Hunter
+  // Zoe
   const o = { flip: hunterFlip, rim };
   if (fireT > 0 && jumpY > -1) S.draw(ctx, 'hunter_fire', fireT > 0.14 ? 0 : 1, HX, GY, o);
   else if (jumpY < -1) S.draw(ctx, fireT > 0 ? 'hunter_fire' : rising ? 'hunter_jump' : 'hunter_fall', 0, HX, GY + jumpY, o);
@@ -613,10 +620,13 @@ function drawRun(dt, t, dScroll) {
   const heroP = clamp(s / vh, 0, 1);
   // hero type wipes away upward in pixel steps
   const st = Math.round(heroP * 10) / 10;
-  heroType.style.clipPath = `inset(0 0 ${(st * 100).toFixed(0)}% 0)`;
-  heroType.style.transform = `translateY(${-st * 60}px)`;
+  // wipe from the top down so the kicker line goes first and never slides under the nav
+  heroType.style.clipPath = `inset(${(st * 100).toFixed(0)}% 0 0 0)`;
+  heroType.style.transform = `translateY(${-st * 24}px)`;
+  heroType.style.visibility = st >= 1 ? 'hidden' : 'visible';
   const show = heroP > 0.85;
-  if (show !== lvlShown) { lvlShown = show; lvlEl.style.visibility = show ? 'visible' : 'hidden'; if (show) setLevelText(curLvl); }
+  if (show !== lvlShown) { lvlShown = show; lvlEl.style.visibility = show ? 'visible' : 'hidden'; if (show && !demoDone) { demoDone = true; setTimeout(() => { fire(); flashHint(); }, 700); }
+  if (show) { clearTimeout(swapTimer); fillLevelText(curLvl); lvlEl.classList.remove('out', 'in'); void lvlEl.offsetWidth; lvlEl.classList.add('in'); } }
   $('#scrollHint').style.display = heroP > 0.05 ? 'none' : '';
   const span = (runSec.offsetHeight - 2 * vh) / LEVELS.length;
   const li = clamp(Math.floor((s - vh) / span), 0, LEVELS.length - 1);
@@ -629,7 +639,6 @@ function drawRun(dt, t, dScroll) {
   $('#kmOut').textContent = `${Math.round(trip * KM_N).toLocaleString('en-US')} / ${KM} km · Serbia → Japan`;
   const L = LEVELS[curLvl];
   updateRun(dt, t, L, curLvl);
-  updateMask(t);
   if (trans < 1 && prevLvl != null) {
     // pixel dissolve from the old cast of foes to the new one
     trans = Math.min(1, trans + dt / 0.7);
@@ -648,22 +657,45 @@ function drawRun(dt, t, dScroll) {
 // --- input: click / tap anywhere in the pinned run throws, Space hops
 const COARSE = matchMedia('(pointer: coarse)').matches;
 if (COARSE) { $('#throwHint').textContent = 'Tap: throw male loneliness'; $('#playHint').firstChild.nextSibling.textContent = ' '; }
-$('#run .pin').addEventListener('pointerdown', e => { if (e.button === 0 && !e.target.closest('a')) fire(); });
+let tapStart = null;
+$('#run .pin').addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('a')) return;
+  if (e.pointerType === 'mouse') fire();                       // mouse: throw at once
+  else tapStart = { x: e.clientX, y: e.clientY, t: performance.now(), y0: scrollY };
+});
+$('#run .pin').addEventListener('pointerup', e => {
+  // touch / pen: throw only on a real tap (no drag, no scroll, quick)
+  if (!tapStart || e.pointerType === 'mouse') return;
+  const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+  if (moved < 10 && Math.abs(scrollY - tapStart.y0) < 4 && performance.now() - tapStart.t < 350) fire();
+  tapStart = null;
+});
+$('#run .pin').addEventListener('pointercancel', () => { tapStart = null; });
 addEventListener('keydown', e => {
   const r = runSec.getBoundingClientRect();
   if (r.top > 1 || r.bottom < innerHeight - 1) return;       // only while the run is pinned on screen
   if (['KeyF', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) fire();
-  else if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); hop(); }
+  else if (['ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); hop(); }   // Space is left to scroll the page
 });
+let swapTimer = 0, demoDone = false;
+function flashHint() {
+  const h = $('#throwHint'); h.classList.remove('ping'); void h.offsetWidth; h.classList.add('ping');
+}
 function setLevelText(i) {
+  // wipe the old stretch out, swap the words, wipe the new one in (stays in step with the backdrop dissolve)
+  clearTimeout(swapTimer);
+  const go = () => { fillLevelText(i); lvlEl.classList.remove('out', 'in'); void lvlEl.offsetWidth; lvlEl.classList.add('in'); };
+  if (RM || !lvlShown || lvlEl.classList.contains('out')) { go(); return; }
+  lvlEl.classList.remove('in'); lvlEl.classList.add('out');
+  swapTimer = setTimeout(go, 240);
+}
+function fillLevelText(i) {
   const L = LEVELS[i];
-  $('#lvNum').textContent = `Level ${String(i + 1).padStart(2, '0')} / 07`;
+  $('#lvNum').textContent = `The journey · ${String(i + 1).padStart(2, '0')} / 03`;
   $('#lvFoe').textContent = L.foe;
   $('#lvClash').innerHTML = L.clash;
   $('#lvDesc').textContent = L.desc;
-  const n = $('#lvName');
-  n.textContent = L.name;
-  n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+  $('#lvName').textContent = L.name;
 }
 
 // ================================================================== DRIFTING SPRITES + HEART TRAIL
@@ -686,6 +718,9 @@ addEventListener('pointermove', e => {
 });
 function drawDrift(dt, t, dScroll) {
   dctx.clearRect(0, 0, DW, DH);
+  // the runner is the star: floating sprites fade out while the journey is on screen
+  const rr = runSec.getBoundingClientRect(), onRun = rr.bottom > innerHeight * 0.4;
+  drift.style.opacity = onRun ? 0 : .9;
   for (const p of parts) {
     p.x += (p.vx + Math.sin(t * p.sp + p.ph) * 4) * dt * (RM ? .2 : 1);
     p.y += p.vy * dt * (RM ? .2 : 1) - dScroll / DS * 0.35;
@@ -708,20 +743,20 @@ function drawDrift(dt, t, dScroll) {
 
 // ================================================================== CAST (mosaic assemble on scroll, no backgrounds)
 const CAST = [
-  { n: 'Hunter', role: 'Hero', a: ['hunter_win', 'hunter_idle'], d: 'Owns a drill. Sensible boots. Will cross <span class="hl">the entire planet</span> for one coffee.', w: 'Weakness: optimism' },
-  { n: 'Chloe', role: 'The date', a: ['chloe_wave', 'chloe_phone'], d: 'Excellent taste in books and in cafés. Saved him a seat <span class="serif">and a croissant.</span>', w: 'Weakness: Ikea' },
-  { n: 'The Ex', role: 'Level 1', a: ['ex_gesture', 'ex_walk'], d: 'His dramatic gesture is a <span class="hl">double-biceps flex.</span> Every time. He thinks it is working.', w: 'Weakness: jumping' },
-  { n: 'Suitors', role: 'Level 2', a: ['suitor_throw', 'suitor2_walk'], d: 'They throw compliments. <span class="serif">Physically.</span> Each one carries a rose they bought for someone else.', w: 'Weakness: books' },
-  { n: 'Inspector', role: 'Level 3', a: ['inspector_inspect', 'inspector_walk'], d: 'Traffic cone on the head, clipboard in hand, opinions about <span class="hl">your paperwork.</span>', w: 'Weakness: mud' },
-  { n: 'Agitator', role: 'Level 4', a: ['agitator_telegraph', 'agitator_march'], d: 'Megaphone and a placard. <span class="serif">Loud first,</span> then he charges in a straight line.', w: 'Weakness: corners' },
-  { n: 'Preacher', role: 'Level 5', a: ['preacher_throw', 'preacher_idle'], d: 'Judges you for 300 km. Throws <span class="hl">scrolls.</span> Has never been asked a follow-up question.', w: 'Weakness: loneliness' },
-  { n: 'Pontiff', role: 'Final boss', a: ['pontiff_preach', 'pontiff_idle'], d: 'Preaches from a soapbox in his own palace. The soapbox <span class="serif">does not survive.</span>', w: 'Weakness: the soapbox' },
-  { n: 'Cats', role: 'Secret', a: ['cat', 'cat_happy'], d: 'Hidden in every level. Find one for <span class="hl">+1 emotional support.</span> They remember you.', w: 'Weakness: none' }
+  { n: 'Zoe', pr: 'She/They', role: 'Hero', a: ['hunter_win', 'hunter_idle'], d: 'Owns a drill. Sensible boots. Will cross <span class="hl">the entire planet</span> for one coffee.', w: 'Weakness: optimism' },
+  { n: 'Chloe', pr: 'She/Her', role: 'The date', a: ['chloe_wave', 'chloe_phone'], d: 'Excellent taste in books and in cafés. Saved her a seat <span class="serif">and a croissant.</span>', w: 'Weakness: Ikea' },
+  { n: 'The Ex', pr: 'He/Him', role: 'Level 1', a: ['ex_gesture', 'ex_walk'], d: 'His dramatic gesture is a <span class="hl">double-biceps flex.</span> Every time. He thinks it is working.', w: 'Weakness: jumping' },
+  { n: 'Suitors', pr: 'He/Him', role: 'Level 2', a: ['suitor_throw', 'suitor2_walk'], d: 'They throw compliments. <span class="serif">Physically.</span> Each one carries a rose they bought for someone else.', w: 'Weakness: books' },
+  { n: 'Inspector', pr: 'He/Him', role: 'Level 3', a: ['inspector_inspect', 'inspector_walk'], d: 'Traffic cone on the head, clipboard in hand, opinions about <span class="hl">your paperwork.</span>', w: 'Weakness: mud' },
+  { n: 'Agitator', pr: 'He/Him', role: 'Level 4', a: ['agitator_telegraph', 'agitator_march'], d: 'Megaphone and a placard. <span class="serif">Loud first,</span> then he charges in a straight line.', w: 'Weakness: corners' },
+  { n: 'Preacher', pr: 'He/Him', role: 'Level 5', a: ['preacher_throw', 'preacher_idle'], d: 'Judges you for 300 km. Throws <span class="hl">scrolls.</span> Has never been asked a follow-up question.', w: 'Weakness: loneliness' },
+  { n: 'Pontiff', pr: 'He/Him', role: 'Final boss', a: ['pontiff_preach', 'pontiff_idle'], d: 'Preaches from a soapbox in his own palace. The soapbox <span class="serif">does not survive.</span>', w: 'Weakness: the soapbox' },
+  { n: 'Cats', pr: 'They/Them', role: 'Secret', a: ['cat', 'cat_happy'], d: 'Hidden in every level. Find one for <span class="hl">+1 emotional support.</span> They remember you.', w: 'Weakness: none' }
 ];
 const castCards = [], cardOff = LW.makeCanvas(72, 84), cardSmall = LW.makeCanvas(72, 84);
 CAST.forEach((c, i) => {
   const el = document.createElement('figure'); el.className = 'card';
-  el.innerHTML = `<canvas width="72" height="84"></canvas><div class="meta label"><span>${String(i + 1).padStart(2, '0')} — ${c.role}</span></div><h3>${c.n}</h3><p>${c.d}</p><div class="weak label">${c.w}</div>`;
+  el.innerHTML = `<canvas width="72" height="84"></canvas><div class="meta label"><span>${String(i + 1).padStart(2, '0')} — ${c.role}</span></div><h3>${c.n}<span class="pr label">${c.pr}</span></h3><p>${c.d}</p><div class="weak label">${c.w}</div>`;
   $('#castGrid').appendChild(el);
   const cv = el.querySelector('canvas');
   castCards.push(Object.assign({ cv, ctx: smooth(cv.getContext('2d'), false), vis: false }, c));
@@ -739,6 +774,7 @@ function drawCast(t) {
     const o = smooth(cardOff.getContext('2d'), false);
     o.clearRect(0, 0, 72, 84);
     const anim = c.a[Math.floor(t / 2.2 + i) % 2];
+    if (anim.startsWith('agitator')) drawPlacard(o, 31, 82, anim === 'agitator_march' ? Math.round(Math.sin(t * 6)) : -3);
     S.draw(o, anim, Math.floor(t * 5), 36, 82);
     c.ctx.clearRect(0, 0, 72, 84);
     if (b <= 1) { c.ctx.drawImage(cardOff, 0, 0); return; }

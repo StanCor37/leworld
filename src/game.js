@@ -215,6 +215,7 @@
       change: () => { settings.difficulty = settings.difficulty === 'casual' ? 'challenge' : 'casual'; LW.Save.saveSettings(); },
       note: () => '"' + LW.CFG.difficulty[settings.difficulty].tagline + '"'
     },
+    { label: 'CONTROLS', action: () => { state.modal = { type: 'controls', back: null }; I.flush(); }, note: 'HOW TO RUN, JUMP AND FIRE' },
     { label: 'SOUND', value: () => (settings.sound ? 'ON' : 'OFF'), change: toggleSound }
   ]);
 
@@ -265,6 +266,13 @@
         A.sfx(ev.points ? (ev.kind === 'book' ? 'book' : 'tool') : 'reread');
         addEffect('sparkle', ev.x, ev.y + 10, 0.3, 10);
         floater(ev.points ? '+' + ev.points : (ev.kind === 'book' ? 'REREAD' : 'GOT IT'), ev.x, ev.y, ev.points ? P.g : P.i);
+        if (ev.points && ev.kind === 'book' && !state.saidOnce.bookHint && !state.world.firing) {
+          state.saidOnce.bookHint = true; state.hudHint = { what: 'book', t: 0 };
+          toast(LW.CFG.rules.booksToUnlock + ' BOOKS = FIRE', P.v);
+        } else if (ev.points && ev.kind === 'tool' && !state.saidOnce.toolHint) {
+          state.saidOnce.toolHint = true; state.hudHint = { what: 'tool', t: 0 };
+          toast(LW.CFG.rules.toolsPerRepair + ' TOOLS = +1 HEART', P.a);
+        }
         if (ev.kind === 'book' && ev.book) state.card = { kind: 'book', look: ev.look, line1: ev.book[0], line2: ev.book[1], t: 0 };
         else if (ev.kind === 'tool') {
           const q = (LW.TOOL_QUIPS && LW.TOOL_QUIPS[ev.look]) || ['HANDY'];
@@ -330,6 +338,7 @@
     for (const s of state.speech) s.t += dt;
     state.speech = state.speech.filter(s => s.t < 1.9 && s.ent.alive);
     state.floaters = state.floaters.filter(f => f.t < 0.9);
+    if (state.hudHint && (state.hudHint.t += dt) > 2.4) state.hudHint = null;
     if (state.toasts.length) { state.toasts[0].t += dt; if (state.toasts[0].t > 2) state.toasts.shift(); }
     if (state.pings.length) { state.pings[0].t += dt; if (state.pings[0].t > 3.2) state.pings.shift(); }
     if (state.card) { state.card.t += dt; if (state.card.t > 2.4) state.card = null; }
@@ -342,6 +351,7 @@
     if (state.scene === 'title') {
       LW.Save.has();
       LW.Menus.drawTitle(ctx, t, titleMenu, { error: LW.Save.error() });
+      if (state.modal && state.modal.type === 'controls') LW.Menus.drawControls(ctx, t, true);
     } else if (state.scene === 'controls') {
       LW.Menus.drawControls(ctx, t, false);
     } else if (state.scene === 'story') {
@@ -411,7 +421,8 @@
       level: state.levelNum, levelName: L.def.name, hearts: w.hearts, score: state.session.score,
       books: Math.min(w.booksThisAttempt, LW.CFG.rules.booksToUnlock), booksNeeded: LW.CFG.rules.booksToUnlock,
       firing: w.firing, cooldown: w.cooldown / w.diff.fireCooldown,
-      tools: w.toolProgress, toolsPerCharge: LW.CFG.rules.toolsPerRepair, charge: w.charges > 0, muted: !settings.sound
+      tools: w.toolProgress, toolsPerCharge: LW.CFG.rules.toolsPerRepair, charge: w.charges > 0, muted: !settings.sound,
+      hint: state.hudHint ? state.hudHint.what : null, hintT: state.hudHint ? state.hudHint.t : 0
     });
 
     if (w.state === 'playing') LW.Touch.draw(ctx, w.firing);
@@ -517,7 +528,7 @@
     const ox = Math.round((LW.VIEW_W - 320) / 2);
     LW.roundBox(ctx, ox + 46, 34, 228, 112, '#2b2633', P.w);
     F.draw(ctx, 'OUCH.', LW.VIEW_W / 2, 44, { color: P.r, scale: 3, align: 'center', outline: P.k });
-    F.draw(ctx, 'THREE HITS. HUNTER DUSTS OFF', LW.VIEW_W / 2, 74, { color: P.w, align: 'center' });
+    F.draw(ctx, 'THREE HITS. ZOE DUSTS OFF', LW.VIEW_W / 2, 74, { color: P.w, align: 'center' });
     F.draw(ctx, 'HER SENSIBLE BOOTS.', LW.VIEW_W / 2, 84, { color: P.w, align: 'center' });
     F.draw(ctx, 'SCORE ' + state.session.score, LW.VIEW_W / 2, 100, { color: P.g, align: 'center' });
     blinkPrompt('JUMP OR TAP TO RESTART THE LEVEL', 124);

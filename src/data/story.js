@@ -2,13 +2,17 @@
 // who: 'chloe' | 'hunter' | 'sys' (a small system line in the app).
 window.LW = window.LW || {};
 
+// Pronouns shown next to the names. 'hunter' is the internal id of Zoe.
+LW.PRONOUNS = { hunter: 'SHE/THEY', chloe: 'SHE/HER' };
+LW.NAMES = { hunter: 'ZOE', chloe: 'CHLOE' };
+
 LW.STORY = {
   intro: [
     ['chloe', 'COFFEE?'],
     ['hunter', 'ABSOLUTELY. WHERE?'],
     ['chloe', 'THERE MIGHT BE A SMALL GEOGRAPHICAL COMPLICATION.'],
     ['hunter', 'I OWN SENSIBLE BOOTS.'],
-    ['sys', 'HUNTER SHARED A LOCATION: {HUNTER_COUNTRY}'],
+    ['sys', 'ZOE SHARED A LOCATION: {HUNTER_COUNTRY}'],
     ['sys', 'CHLOE SHARED A LOCATION: {CHLOE_COUNTRY}'],
     ['sys', 'DISTANCE: {KM} KM'],
     ['chloe', "...THAT'S A LOT OF KM."],
@@ -66,7 +70,7 @@ LW.STORY = {
     ['hunter', 'TRAFFIC WAS TERRIBLE. MOSTLY MEN.'],
     ['chloe', 'I SAVED YOU A SEAT. AND A CROISSANT.'],
     ['hunter', 'I BROUGHT YOU A BOOK. {BOOK}.'],
-    ['chloe', 'HUNTER... YOU CROSSED THE WHOLE WORLD FOR ME.'],
+    ['chloe', 'ZOE... YOU CROSSED THE WHOLE WORLD FOR ME.'],
     ['hunter', "I'D DO IT AGAIN. WITH BETTER BOOTS."],
     ['chloe', "YOU'RE THE BEST... FRIEND I'VE EVER HAD."],
     ['hunter', '...FRIEND.'],
