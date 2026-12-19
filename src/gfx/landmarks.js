@@ -11,7 +11,8 @@
   // Bodies are mid-tones: darker than the sky, lighter than the skylines in front, so they
   // read as distant sights. Bases sit just under the mid layer's rooftops.
   const STYLE = {
-    street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7' },
+    // Out of Office shows landmarks in their real colours (lm.colors), paled toward the sky
+    street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7', real: { to: '#dceeff', t: 0.25 } },
     avenue: { body: '#6a4690', light: '#ffd56b', base: 138, label: '#ffd0e4' },
     country: { body: '#5a6eb2', light: '#f4f6ff', base: 134, label: '#fff8e7' },
     industrial: { body: '#5c3c44', light: '#ffb060', base: 138, label: '#ffd2a8' },
@@ -28,6 +29,11 @@
     // A landmark can bring its own palette (e.g. Genex's concrete) to stand out; otherwise
     // it is a silhouette in the level's colours. S = shade, D = dark windows.
     const st = Object.assign({}, STYLE[theme] || STYLE.street, lm.palette || {});
+    if (st.real && lm.colors) {
+      st.body = mix(lm.colors.body, st.real.to, st.real.t);
+      st.light = mix(lm.colors.light || '#ffffff', st.real.to, st.real.t);
+      st.rim = mix(st.body, '#ffffff', 0.3);
+    }
     // every landmark gets darker tones of its body for detail (shade = recesses, dark = openings)
     if (!st.shade) st.shade = mix(st.body, '#000000', 0.16);
     if (!st.dark) st.dark = mix(st.body, '#000000', 0.34);
