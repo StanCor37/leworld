@@ -39,19 +39,6 @@ LW.LANDMARKS = [
       g.L();
       for (const [x, y] of [[13, 44], [21, 59], [9, 77], [25, 92], [17, 107], [57, 52], [65, 71], [53, 89], [61, 104]]) g.r(x, y, 3, 2);
     } },
-  // Petrovaradin Fortress above the Danube: sloping bastion walls and the clock tower whose
-  // hands are swapped (the big hand shows the hours, readable from the river).
-  { id: 'petrovaradin', name: 'PETROVARADIN FORTRESS', city: 'NOVI SAD', country: 'Serbia', themes: ['country', 'street'], w: 64, h: 50,
-    colors: { body: '#b89a72', light: '#f4ecd8' },
-    draw(g) {
-      g.p([0, 50, 6, 32, 58, 32, 64, 50]);
-      g.r(14, 24, 14, 9); g.p([13, 25, 29, 25, 21, 19]);
-      g.r(36, 14, 10, 19); g.p([34, 15, 48, 15, 41, 4]); g.r(40.5, 0, 1, 5);
-      g.S(); for (let y = 36; y < 50; y += 4) g.r(4, y, 56, 1); g.p([41, 4, 48, 15, 41, 15]);
-      g.D(); for (const x of [16, 20, 24]) g.r(x, 27, 2, 3); g.r(38, 26, 2, 4); g.r(43, 26, 2, 4);
-      g.L(); g.c(41, 19, 3.4);
-      g.D(); g.r(40.5, 17, 1, 3); g.r(41, 19, 1.5, 1);
-    } },
   // Eiffel Tower: four legs curving in from a wide base (one big arch between them), the legs
   // joining at the second platform, then the long slender top. Lattice shown as dark bands.
   { id: 'eiffel', name: 'EIFFEL TOWER', city: 'PARIS', country: 'France', themes: ['street', 'sunset'], w: 42, h: 104,
@@ -534,7 +521,7 @@ LW.LANDMARKS = [
     } },
   // The Avenue of the Baobabs near Morondava: giant bottle-trunked trees with little crowns
   // along a red dirt road.
-  { id: 'baobabs', name: 'AVENUE OF THE BAOBABS', city: 'MORONDAVA', country: 'Madagascar', themes: ['sunset', 'country'], w: 90, h: 56,
+  { id: 'baobabs', name: 'AVENUE OF THE BAOBABS', city: 'MORONDAVA', country: 'Madagascar', themes: ['street', 'sunset', 'country'], w: 90, h: 56, sink: 10,
     paint: true, flat: true,
     draw(g) {
       g.F('#c08a5a'); g.r(0, 52, 90, 4); g.F('#d8a070'); g.r(0, 52, 90, 1);

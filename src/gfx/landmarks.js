@@ -207,7 +207,8 @@
         continue;
       }
       // levels with a high skyline in front: every landmark shows ~3/4 of itself above it
-      const base = st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) : st.base;
+      // lm.sink: sit lower behind a high skyline, e.g. so a road at its foot stays hidden
+      const base = st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) + (lm.sink || 0) : st.base;
       const top = base - lm.h;
       ctx.drawImage(img, sx - Math.round(lm.w / 2), top);
       // label just above the landmark; very tall ones (reaching the HUD) get it beside their top
