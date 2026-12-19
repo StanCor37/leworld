@@ -84,9 +84,9 @@
   // ---------------------------------------------------------------- 1. OUT OF OFFICE
   BG.street = function () {
     const rnd = LW.rng(11);
-    const sky = skyCanvas(['#4aa8ff', '#6cbcff', '#92d0ff', '#b8e2ff', '#dcf2ff'], [40, 30, 30, 30, 50]);
+    const sky = skyCanvas(['#2b3bff', '#4d5bff', '#7680ff', '#a3aaff', '#d2d6ff']  /* page's --blue at the top */, [40, 30, 30, 30, 50]);
     const [far, fctx] = strip(H);
-    skyline(fctx, rnd, H, { minW: 20, maxW: 40, minH: 40, maxH: 90, colors: ['#9cc4ec', '#a8cdee'], gap: 6, win: '#c4e0fa', winOff: '#9cc4ec', winStep: 6, litChance: 0.4 });
+    skyline(fctx, rnd, H, { minW: 20, maxW: 40, minH: 40, maxH: 90, colors: ['#8f99f2', '#9ca5f4'], gap: 6, win: '#c6cbfc', winOff: '#8f99f2', winStep: 6, litChance: 0.4 });
     const [mid, mctx] = strip(H);
     let x = 0;
     const houseCols = [['#ff8fab', '#d9607e'], ['#7fe0c0', '#4aae8f'], ['#ffd56b', '#d0a83a'], ['#c3a4ff', '#9070d8'], ['#ff9f6b', '#d0703f']];
@@ -122,7 +122,7 @@
         blob(ctx, 270, 26, 10, '#fff2a0'); blob(ctx, 270, 26, 8, '#ffe066');
         for (const [cx, cy, s] of clouds) {
           const xx = ((cx - cam * 0.05 - t * 4) % LWID + LWID) % LWID - 40;
-          cloud(ctx, xx, cy, s, '#ffffff', '#cfe8ff');
+          cloud(ctx, xx, cy, s, '#ffffff', '#cdd2ff');
         }
       },
       liveBehind: true
@@ -428,8 +428,9 @@
 
   // Haze laid over each finished background to push it back and keep characters readable.
   // Light themes fade toward the sky, dark themes sink toward shadow.
+  // A third entry `true` keeps the sky itself unhazed (Out of Office's sky is the web page's blue).
   const HAZE = {
-    street: ['#d8eeff', 0.38], avenue: ['#1c1236', 0.4], country: ['#dcefff', 0.34],
+    street: ['#dfe2ff', 0.38, true], avenue: ['#1c1236', 0.4], country: ['#dcefff', 0.34],
     industrial: ['#2a1a24', 0.38], train: ['#140a30', 0.4], palace: ['#2a0a1a', 0.42], sunset: ['#2e1650', 0.3]
   };
   // Rim colour for characters on each theme (light rim behind the dark outline).
@@ -440,9 +441,17 @@
 
   // Draw the full background for a theme at camera x (world px) and time t (seconds).
   // opts.landmarks: from LW.Landmarks.pick - drawn just in front of the far layer.
-  function draw(ctx, theme, cam, t, opts) {
-    const bg = get(theme);
-    ctx.drawImage(bg.sky, 0, 0);
+  let scratch = null;
+  function draw(ctx0, theme, cam, t, opts) {
+    const bg = get(theme), hz = HAZE[theme], keepSky = hz && hz[2];
+    ctx0.drawImage(bg.sky, 0, 0);
+    // With keepSky, everything but the sky is drawn on a scratch canvas, hazed there, then laid on the sky.
+    let ctx = ctx0;
+    if (keepSky) {
+      const cw = ctx0.canvas.width, ch = ctx0.canvas.height;
+      if (!scratch || scratch.width !== cw || scratch.height !== ch) scratch = LW.makeCanvas(cw, ch);
+      ctx = scratch.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cw, ch);
+    }
     if (bg.liveBehind) bg.live(ctx, cam, t);
     bg.layers.forEach((L, i) => {
       drawLayer(ctx, L, cam, t);
@@ -451,9 +460,13 @@
       if (i === (bg.midAfter || 0) && bg.liveMid) bg.liveMid(ctx, cam, t);
     });
     if (!bg.liveBehind) bg.live(ctx, cam, t);
-    const hz = HAZE[theme];
-    if (hz) { ctx.globalAlpha = hz[1]; px(ctx, 0, 0, hz[0], W, H); ctx.globalAlpha = 1; }
-    if (opts && opts.landmarks && LW.Landmarks) LW.Landmarks.drawLabels(ctx);
+    if (hz) {
+      if (keepSky) ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = hz[1]; px(ctx, 0, 0, hz[0], W, H); ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      if (keepSky) ctx0.drawImage(scratch, 0, 0);
+    }
+    if (opts && opts.landmarks && LW.Landmarks) LW.Landmarks.drawLabels(ctx0);
   }
 
   LW.Backgrounds = { draw, themes: Object.keys(BG), rim: theme => RIM[theme] || 'rgba(255,255,255,0.7)' };
