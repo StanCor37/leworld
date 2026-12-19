@@ -143,11 +143,31 @@ LW.LANDMARKS = [
       box(-8, 11.4, 8, 12.4); for (let i = 1; i <= 6; i++) box(-8, 11.6 + i * 6.7, 8, 12.4 + i * 6.7);
       box(-6, 60, 6, 61);
     } },
-  { id: 'colosseum', name: 'COLOSSEUM', city: 'ROME', country: 'Italy', themes: ['sunset', 'street'], w: 84, h: 40,
-    colors: { body: '#cfae84', light: '#f0dcb8' },
+  // Colosseum (proportions from a photo): the full four-storey outer wall on the left - three
+  // arcades and the solid attic, its top curving up to the high corner - then the sloping
+  // buttress where it breaks off, and the lower ruined ring (two arcades and a broken third
+  // band) on the right. Real travertine colours; sky shows through the arches by the break.
+  { id: 'colosseum', name: 'COLOSSEUM', city: 'ROME', country: 'Italy', themes: ['sunset', 'street'], w: 96, h: 68,
+    paint: true, flat: true,
     draw(g) {
-      g.p([2, 40, 2, 12, 60, 4, 82, 8, 82, 40]);
-      g.X(); for (let row = 0; row < 3; row++) for (let x = 6; x < 78; x += 8) g.r(x, 14 + row * 9 - (x > 60 ? 3 : 0), 4, 6);
+      const sand = '#c89a64', lit = '#dcb47c', sh = '#a87c4c', dk = '#4e3828', trim = '#ecd0a0';
+      const arch = (x, y, w, h) => { g.r(x, y + w / 2, w, h - w / 2); g.d(x + w / 2, y + w / 2 + 0.5, w / 2, w / 2); };
+      g.F(sand);
+      g.p([1, 68, 1, 18, 8, 12, 18, 6, 28, 3, 38, 0.5, 42, 0, 46, 3, 46, 17, 49, 22, 53, 33, 60, 32, 66, 31, 72, 32, 80, 31, 88, 33, 95, 34, 95, 68]);
+      g.F(lit); g.p([2, 22, 2, 18, 8, 13, 18, 7, 28, 4, 38, 1.5, 42, 1, 45, 4, 45, 22]);   // sunlit attic
+      g.F(sh); g.p([82, 68, 82, 32, 88, 33, 95, 34, 95, 68]); g.p([46, 3, 46, 17, 49, 22, 53, 33, 50, 33, 47, 22, 45, 17, 45, 4]);
+      // cornices between the storeys
+      g.F(trim); g.r(1, 22, 48, 1); g.r(1, 36, 94, 1); g.r(1, 50, 94, 1); g.r(1, 66, 94, 1);
+      g.F(dk); for (let x = 3; x < 44; x += 3) g.r(x, Math.max(1, 15 - x * 0.28) + 4, 1, 1);   // attic corbels
+      // arches: ground floor, second floor, third floor (left part), pilasters between them
+      for (let x = 2.5; x < 92; x += 8.4) {
+        g.F(dk); arch(x, 54, 5, 12); arch(x, 39, 5, 11);
+        if (x < 44) { if (x > 30) g.X(); arch(x, 24, 5, 11); }
+        g.F(lit); g.r(x + 6, 51, 1, 15); g.r(x + 6, 37, 1, 13); if (x < 40) g.r(x + 6, 23, 1, 13);
+      }
+      g.F(dk); for (let x = 6.7; x < 44; x += 16.8) g.r(x, 13, 2, 3);         // attic windows
+      g.X(); for (let x = 70; x < 94; x += 6) g.r(x, 32.5, 2, 2.5);           // ruined top band
+      g.r(58, 31, 2, 2); g.r(76, 30, 3, 2); g.r(90, 32, 2, 2);
     } },
   { id: 'velasca', name: 'TORRE VELASCA', city: 'MILAN', country: 'Italy', themes: ['industrial'], w: 32, h: 84,
     draw(g) { g.r(8, 30, 16, 54); g.p([8, 32, 3, 22, 3, 6, 29, 6, 29, 22, 24, 32]); g.r(4, 2, 24, 4); g.L(); for (let y = 36; y < 80; y += 5) g.r(11, y, 10, 1); for (let y = 10; y < 22; y += 4) g.r(6, y, 20, 1); } },
