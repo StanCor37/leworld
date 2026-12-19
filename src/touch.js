@@ -121,7 +121,7 @@
     LW.Sprites.draw(ctx, 'heart', 0, LW.VIEW_W / 2, 74);
     LW.Font.draw(ctx, 'TURN YOUR PHONE SIDEWAYS', LW.VIEW_W / 2, 112, { color: P.g, scale: 2, align: 'center', outline: P.k });
     LW.Font.draw(ctx, 'LEWORLD IS BEST IN LANDSCAPE.', LW.VIEW_W / 2, 138, { color: P.w, align: 'center' });
-    LW.Font.draw(ctx, 'HUNTER NEEDS THE ROOM TO RUN.', LW.VIEW_W / 2, 150, { color: P.i, align: 'center' });
+    LW.Font.draw(ctx, 'ZOE NEEDS THE ROOM TO RUN.', LW.VIEW_W / 2, 150, { color: P.i, align: 'center' });
   }
 
   LW.Touch = { attach, setActive, draw, isPortrait, drawRotate, zone, BUTTONS, get enabled() { return enabled; }, set enabled(v) { enabled = v; } };

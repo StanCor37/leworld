@@ -50,7 +50,8 @@
     LW.roundBox(ctx, x, y, w, h, '#2b2633', P.w);
     LW.roundBox(ctx, x + 5, y + 5, 44, 44, who === 'hunter' ? '#ffcf8a' : '#d9c4ff', P.k);
     ctx.drawImage(LW.Sprites.get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe'), x + 6, y + 6, 42, 42);
-    F.draw(ctx, who === 'hunter' ? 'HUNTER' : 'CHLOE', x + 56, y + 6, { color: who === 'hunter' ? P.a : P.p });
+    const nw = F.draw(ctx, LW.NAMES[who === 'hunter' ? 'hunter' : 'chloe'], x + 56, y + 6, { color: who === 'hunter' ? P.a : P.p });
+    F.draw(ctx, LW.PRONOUNS[who === 'hunter' ? 'hunter' : 'chloe'], x + 56 + nw + 6, y + 6, { color: P.e });
     F.wrap(text, w - 64).forEach((l, i) => F.draw(ctx, l, x + 56, y + 18 + i * 9, { color: P.w }));
   }
 
@@ -61,7 +62,7 @@
     const book = stats.firstBook ? stats.firstBook[0].toUpperCase() : 'ONE ABOUT LOVE';
     this.lines = LW.STORY.ending.map(([w, s]) => [w, LW.Story.fill(s, { BOOK: book })]);
     this.menu = new LW.Menus.Menu([
-      { label: 'REPLAY ADVENTURE', action: () => cb.replay(), note: 'MAYBE NEXT TIME, HUNTER' },
+      { label: 'REPLAY ADVENTURE', action: () => cb.replay(), note: 'MAYBE NEXT TIME, ZOE' },
       { label: 'READING LIST', action: () => { this.phase = 'list'; this.page = 0; I().flush(); }, note: stats.reading.length + ' BOOKS COLLECTED' },
       { label: 'RETURN TO MENU', action: () => cb.menu() }
     ]);

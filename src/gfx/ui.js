@@ -10,7 +10,7 @@
     px(ctx, 0, LW.HUD_H, P.k, LW.VIEW_W, 1);
     for (let i = 0; i < 3; i++) S().draw(ctx, i < s.hearts ? 'heart' : 'heart_empty', 0, 2 + i * 9, 5, { topLeft: true });
     F.draw(ctx, (s.level ? s.level + '  ' : '') + (s.levelName || ''), 33, 2, { color: P.g });
-    F.draw(ctx, String(s.score).padStart(6, '0'), 33, 11, { color: P.w });
+    if (s.score > 0) F.draw(ctx, String(s.score), 33, 11, { color: P.w });
     // books / firing power
     const R = LW.VIEW_W;                 // anchor the right-hand group to the screen edge
     let x = R - 124;
@@ -22,14 +22,23 @@
     } else {
       for (let i = 0; i < s.booksNeeded; i++) px(ctx, x + 11 + i * 6, 7, i < s.books ? P.q : P.E, 5, 6);
     }
+    hintFrame(ctx, s, 'book', x - 2, 3, 30, 14);
     // tools / repair charge
     x = R - 80;
     S().draw(ctx, 'icon_tool', 0, x, 5, { topLeft: true });
     for (let i = 0; i < s.toolsPerCharge; i++) px(ctx, x + 11 + i * 6, 7, i < s.tools ? P.a : P.E, 5, 6);
+    hintFrame(ctx, s, 'tool', x - 2, 3, 30, 14);
     if (s.charge) S().draw(ctx, 'icon_charge', Math.floor(Date.now() / 300) % 2, x + 29, 5, { topLeft: true });
     // pause + mute buttons
     smallButton(ctx, R - 34, 4, 'pause');
     smallButton(ctx, R - 18, 4, s.muted ? 'muted' : 'sound');
+  }
+
+  // Blinking outline around a counter while its first-pickup hint is up.
+  function hintFrame(ctx, s, what, x, y, w, h) {
+    if (s.hint !== what || Math.floor(s.hintT * 6) % 2) return;
+    ctx.strokeStyle = what === 'book' ? P.v : P.a; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, w, h);
   }
 
   function smallButton(ctx, x, y, icon) {
@@ -129,7 +138,7 @@
     }
     F.draw(ctx, "IT'S A MATCH!", LW.VIEW_W / 2, 18, { color: P.g, scale: 3, align: 'center', outline: P.k });
     const bob = Math.round(Math.sin(t * 4) * 2);
-    profileCard(ctx, 58, 46 + bob, 'hunter', 'HUNTER', 'SENSIBLE BOOTS', 'Owns a drill. Will use it for you.');
+    profileCard(ctx, 58, 46 + bob, 'hunter', 'ZOE', 'SENSIBLE BOOTS', 'Owns a drill. Will use it for you.');
     profileCard(ctx, 178, 46 - bob, 'chloe', 'CHLOE', 'EXCELLENT TASTE', 'Seeking someone who can assemble furniture.');
     S().draw(ctx, 'heart', 0, 160, 98 + bob, {});
   }
@@ -142,7 +151,9 @@
     const img = S().get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe');
     LW.roundBox(ctx, x + 4, y + 4, 36, 36, who === 'hunter' ? '#ffcf8a' : '#d9c4ff', P.k);
     ctx.drawImage(img, x + 6, y + 6, 32, 32);
-    F.draw(ctx, who === 'hunter' ? 'HUNTER' : 'CHLOE', x + 46, y + 5, { color: who === 'hunter' ? P.a : P.p });
+    const id = who === 'hunter' ? 'hunter' : 'chloe';
+    const nw = F.draw(ctx, LW.NAMES ? LW.NAMES[id] : id.toUpperCase(), x + 46, y + 5, { color: who === 'hunter' ? P.a : P.p });
+    if (LW.PRONOUNS) F.draw(ctx, LW.PRONOUNS[id], x + 46 + nw + 6, y + 5, { color: P.e });
     F.wrap(text, w - 54).forEach((l, i) => F.draw(ctx, l, x + 46, y + 14 + i * 7, { color: P.w }));
   }
 

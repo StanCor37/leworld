@@ -167,13 +167,14 @@
 
   // ---------------------------------------------------------------- match splash
   function profileCard(ctx, x, y, who, name, place, line, t) {
-    const w = 108, h = 118;
+    const w = 108, h = 126;
     LW.roundBox(ctx, x, y, w, h, P.w, P.k);
     ctx.fillStyle = who === 'hunter' ? '#ffcf8a' : '#d9c4ff'; ctx.fillRect(x + 2, y + 2, w - 4, 52);
     ctx.drawImage(LW.Sprites.get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe'), x + w / 2 - 24, y + 6, 48, 48);
     F.draw(ctx, name, x + 6, y + 58, { color: P.k, scale: 2 });
-    F.draw(ctx, place, x + 6, y + 76, { color: LM.head2 });
-    F.wrap(line, w - 12).forEach((l, i) => F.draw(ctx, l, x + 6, y + 87 + i * 9, { color: '#55556a' }));
+    F.draw(ctx, LW.PRONOUNS[who === 'hunter' ? 'hunter' : 'chloe'], x + 6, y + 75, { color: '#8456c0' });
+    F.draw(ctx, place, x + 6, y + 85, { color: LM.head2 });
+    F.wrap(line, w - 12).forEach((l, i) => F.draw(ctx, l, x + 6, y + 96 + i * 9, { color: '#55556a' }));
   }
   function drawMatch(ctx, t, adv) {
     ctx.fillStyle = '#2a1440'; ctx.fillRect(0, 0, LW.VIEW_W, VH);
@@ -183,7 +184,7 @@
     }
     F.draw(ctx, "IT'S A MATCH!", LW.VIEW_W / 2, 8, { color: P.g, scale: 2, align: 'center', outline: P.k });
     const bob = Math.round(Math.sin(t * 4) * 2);
-    profileCard(ctx, LW.VIEW_W / 2 - 124, 28 + bob, 'hunter', 'HUNTER', adv.countries.hunter.name, 'OWNS A DRILL. WILL USE IT FOR YOU.', t);
+    profileCard(ctx, LW.VIEW_W / 2 - 124, 28 + bob, 'hunter', 'ZOE', adv.countries.hunter.name, 'OWNS A DRILL. WILL USE IT FOR YOU.', t);
     profileCard(ctx, LW.VIEW_W / 2 + 16, 28 - bob, 'chloe', 'CHLOE', adv.countries.chloe.name, 'SEEKS SOMEONE WHO BUILDS SHELVES.', t);
     LW.Sprites.draw(ctx, 'heart', 0, LW.VIEW_W / 2, 92 + bob);
   }
