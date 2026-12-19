@@ -118,30 +118,32 @@
     return bh + 4;
   }
 
-  // Profile card (portrait + name + location).
+  // Profile card (portrait + name + pronouns + location + tagline). Same layout as the
+  // in-game match screen in story.js: sized for the big 5x7 font (9px lines).
   function profileCard(ctx, x, y, who, name, place, tagline) {
-    const w = 84, h = 104;
+    const w = 108, h = 126;
     LW.roundBox(ctx, x, y, w, h, P.w, P.k);
     px(ctx, x + 2, y + 2, who === 'hunter' ? '#ffcf8a' : '#d9c4ff', w - 4, 52);
     const img = S().get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe');
     ctx.drawImage(img, x + w / 2 - 24, y + 6, 48, 48);
     F.draw(ctx, name, x + 6, y + 58, { color: P.k, scale: 2 });
-    F.draw(ctx, place, x + 6, y + 72, { color: LM.head2 });
-    F.wrap(tagline, w - 12).forEach((l, i) => F.draw(ctx, l, x + 6, y + 81 + i * 7, { color: '#55556a' }));
+    if (LW.PRONOUNS) F.draw(ctx, LW.PRONOUNS[who === 'hunter' ? 'hunter' : 'chloe'], x + 6, y + 75, { color: '#8456c0' });
+    F.draw(ctx, place, x + 6, y + 85, { color: LM.head2 });
+    F.wrap(tagline, w - 12).forEach((l, i) => F.draw(ctx, l, x + 6, y + 96 + i * F.LINE, { color: '#55556a' }));
   }
 
-  // "IT'S A MATCH!" splash. t animates hearts.
+  // "IT'S A MATCH!" splash. t animates hearts. Mirrors drawMatch in story.js.
   function matchSplash(ctx, t) {
     px(ctx, 0, 0, LW.CHROME.splash, LW.VIEW_W, LW.VIEW_H);
     for (let i = 0; i < 24; i++) {
       const hx = (i * 41 + Math.sin(t + i) * 6) % LW.VIEW_W, hy = LW.VIEW_H - ((t * 25 + i * 37) % (LW.VIEW_H + 10));
       S().draw(ctx, 'heart_small', 0, hx, hy, { topLeft: true });
     }
-    F.draw(ctx, "IT'S A MATCH!", LW.VIEW_W / 2, 18, { color: P.g, scale: 3, align: 'center', outline: P.k });
+    F.draw(ctx, "IT'S A MATCH!", LW.VIEW_W / 2, 8, { color: P.g, scale: 2, align: 'center', outline: P.k });
     const bob = Math.round(Math.sin(t * 4) * 2);
-    profileCard(ctx, 58, 46 + bob, 'hunter', 'ZOE', 'SENSIBLE BOOTS', 'Owns a drill. Will use it for you.');
-    profileCard(ctx, 178, 46 - bob, 'chloe', 'CHLOE', 'EXCELLENT TASTE', 'Seeking someone who can assemble furniture.');
-    S().draw(ctx, 'heart', 0, 160, 98 + bob, {});
+    profileCard(ctx, LW.VIEW_W / 2 - 124, 28 + bob, 'hunter', 'ZOE', 'SENSIBLE BOOTS', 'Owns a drill. Will use it for you.');
+    profileCard(ctx, LW.VIEW_W / 2 + 16, 28 - bob, 'chloe', 'CHLOE', 'EXCELLENT TASTE', 'Seeks someone who builds shelves.');
+    S().draw(ctx, 'heart', 0, LW.VIEW_W / 2, 92 + bob);
   }
 
   // Story panel bar (between levels / in-game), with speaker portrait.
