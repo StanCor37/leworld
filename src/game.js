@@ -216,7 +216,8 @@
       note: () => '"' + LW.CFG.difficulty[settings.difficulty].tagline + '"'
     },
     { label: 'CONTROLS', action: () => { state.modal = { type: 'controls', back: null }; I.flush(); }, note: 'HOW TO RUN, JUMP AND FIRE' },
-    { label: 'SOUND', value: () => (settings.sound ? 'ON' : 'OFF'), change: toggleSound }
+    { label: 'SOUND', value: () => (settings.sound ? 'ON' : 'OFF'), change: toggleSound },
+    { label: 'ABOUT THE GAME', action: () => { window.location.href = 'promo.html'; }, note: 'THE CAST, THE BOOKS AND THE STORY' }
   ]);
 
   function openPause() {
