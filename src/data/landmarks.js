@@ -258,33 +258,28 @@ LW.LANDMARKS = [
   // ---------------------------------------------------------------- Asia
   { id: 'fuji', name: 'MOUNT FUJI', city: 'JAPAN', country: 'Japan', themes: ['country', 'train'], w: 110, h: 52,
     draw(g) { g.p([0, 52, 44, 4, 66, 4, 110, 52]); g.L(); g.p([40, 10, 44, 4, 66, 4, 70, 10, 64, 16, 58, 11, 52, 17, 46, 12]); } },
-  // Tokyo Tower, lit orange at night (proportions from a photo): straight legs splaying to a
-  // base ~36% of the height, the two-storey main deck just above halfway, the lattice
-  // narrowing to the small top deck, then the long antenna. The lattice is see-through.
-  { id: 'tokyotower', name: 'TOKYO TOWER', city: 'TOKYO', country: 'Japan', themes: ['avenue'], w: 40, h: 104,
-    palette: { body: '#e8823a', light: '#ffe6a8', rim: '#ffb060', shade: '#b85a2e', dark: '#6a2e2a' },
+  // Tokyo Skytree, lit pale blue at night: a very slim white lattice tower tapering from a
+  // triangular base, the big Tembo Deck at ~55% height, the smaller Tembo Galleria ring
+  // above it, then the long mast (634 m in all).
+  { id: 'skytree', name: 'TOKYO SKYTREE', city: 'TOKYO', country: 'Japan', themes: ['avenue'], w: 26, h: 120,
+    palette: { body: '#8aa8d8', light: '#eef6ff', rim: '#b8d0f0', shade: '#6a84b8', dark: '#465a8a' },
     draw(g) {
-      const cx = 20;
-      // lower legs: base half-width 18.5 at the ground, 5.5 under the main deck
-      g.p([cx - 18.5, 104, cx - 5.5, 62, cx + 5.5, 62, cx + 18.5, 104]);
-      g.p([cx - 4.6, 55, cx - 2.2, 22, cx + 2.2, 22, cx + 4.6, 55]);   // upper lattice
-      g.r(cx - 6.5, 54, 13, 9);                                          // main deck
-      g.r(cx - 2.7, 18, 5.4, 4);                                         // top deck
-      g.r(cx - 1, 7, 2, 12); g.r(cx - 0.5, 0, 1, 8);                     // antenna
-      // see-through: the arch between the legs and the lattice openings
-      g.X(); g.e(cx, 104, 11.5, 13);
-      g.p([cx - 6, 88, cx + 6, 88, cx + 0.8, 66, cx - 0.8, 66]);
-      for (let y = 66; y < 102; y += 4) {
-        const hw = 5.5 + (y - 62) * 13 / 42;
-        for (const sgn of [-1, 1]) { const x0 = cx + sgn * (hw - 2.6); g.p([x0 - 0.9, y + 2, x0, y + 0.4, x0 + 0.9, y + 2, x0, y + 3.6]); }
-      }
-      for (let y = 25; y < 52; y += 4) { const hw = 2.2 + (y - 22) * 2.4 / 33; g.r(cx - hw + 1, y + 1, Math.max(0, 2 * hw - 2), 2); }
-      // the glow: white-hot upper lattice bands, lit deck windows
-      g.L();
-      for (let y = 24; y < 54; y += 4) { const hw = 2.2 + (y - 22) * 2.4 / 33; g.r(cx - hw, y, 2 * hw, 1); }
-      g.r(cx - 6, 56, 12, 1); g.r(cx - 6, 59, 12, 2); g.r(cx - 2.2, 19, 4.4, 1); g.r(cx - 0.5, 9, 1, 8);
-      for (const y of [66, 78, 90]) { const hw = 5.5 + (y - 62) * 13 / 42; g.r(cx - hw, y, 3, 1); g.r(cx + hw - 3, y, 3, 1); }
-      g.D(); g.r(cx - 6.5, 54, 13, 1); g.r(cx - 6.5, 62, 13, 1);
+      const cx = 13, hw = y => y > 59 ? 2.8 + (y - 59) * 3.7 / 61 : y > 40 ? 2.2 + (y - 40) * 0.6 / 19 : 1.6 + (y - 32) * 0.6 / 8;
+      const L = [], R = [];
+      for (const y of [120, 100, 80, 59, 50, 40, 32]) { L.push(cx - hw(y), y); R.unshift(cx + hw(y), y); }
+      g.p(L.concat(R));
+      g.r(cx - 5.5, 51, 11, 6); g.r(cx - 4.5, 49, 9, 2);           // Tembo Deck (two storeys)
+      g.r(cx - 3.5, 34, 7, 3);                                      // Tembo Galleria ring
+      g.r(cx - 1, 14, 2, 19); g.r(cx - 0.5, 0, 1, 15);              // mast
+      g.S(); g.p([cx, 120, cx + hw(120), 120, cx + hw(59), 59, cx, 59]); g.r(cx + 2, 51, 3.5, 6);
+      g.D();                                                         // lattice rings
+      for (let y = 63; y < 118; y += 5) g.r(cx - hw(y) + 1, y, 2 * hw(y) - 2, 1);
+      for (let y = 42; y < 49; y += 3) g.r(cx - 1.5, y, 3, 1);
+      g.r(cx - 5.5, 54, 11, 1);
+      g.L();                                                         // lit deck windows and mast lights
+      g.r(cx - 5, 52, 10, 1); g.r(cx - 5, 55, 10, 1); g.r(cx - 3, 35, 6, 1);
+      for (let y = 66; y < 118; y += 10) g.r(cx - 0.5, y, 1, 2);
+      g.r(cx - 0.5, 0, 1, 1); g.r(cx - 0.5, 20, 1, 1);
     } },
   { id: 'lotte', name: 'LOTTE WORLD TOWER', city: 'SEOUL', country: 'South Korea', themes: ['avenue'], w: 26, h: 112,
     draw(g) { g.p([2, 112, 24, 112, 18, 24, 14, 0, 12, 0, 8, 24]); g.L(); for (let y = 30; y < 108; y += 6) { const s = (112 - y) * 0.08; g.r(5 + s * 0.4, y, 16 - s * 0.8, 1); } } },
