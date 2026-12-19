@@ -28,6 +28,9 @@
 <script src="src/engine/session.js"></script>
 <script src="src/engine/world.js"></script>
 <script src="src/engine/reach.js"></script>
+<script src="src/data/countries.js"></script>
+<script src="src/data/landmarks.js"></script>
+<script src="src/gfx/landmarks.js"></script>
 <script src="src/levels/l1.js"></script>
 <script src="src/levels/l2.js"></script>
 <script src="src/levels/l3.js"></script>
@@ -602,6 +605,53 @@ for (const key of LW.LEVEL_ORDER) for (const mode of ['casual', 'challenge']) {
     return [ok, `goal=${r.goalReached}, unreachable=[${r.missing.map(m => m.type + '@' + m.tx + ',' + m.ty).join(' ')}], books=${n('b')} tools=${n('t')} cats=${n('K')}, checkpoints at ${cps.map(c => Math.round(c * 100) + '%').join(' & ')}`];
   });
 }
+
+// ---------------------------------------------------------------- landmarks
+test('At least 50 landmarks, covering every country Zoe and Chloe can live in', () => {
+  const countries = Object.values(LW.COUNTRIES).flat().map(c => c[0]);
+  const missing = countries.filter(n => !LW.LANDMARKS.some(l => l.country === n));
+  const ids = new Set(LW.LANDMARKS.map(l => l.id));
+  return [LW.LANDMARKS.length >= 50 && !missing.length && ids.size === LW.LANDMARKS.length,
+    `${LW.LANDMARKS.length} landmarks, unique ids=${ids.size === LW.LANDMARKS.length}, countries without one: [${missing.join(', ')}]`];
+});
+test('Every level theme has its own pool of landmarks', () => {
+  const by = {}; for (const l of LW.LANDMARKS) for (const t of l.themes) by[t] = (by[t] || 0) + 1;
+  const themes = [...new Set(LW.LEVEL_ORDER.map(k => LW.LEVELS[k].theme))];
+  return [themes.every(t => (by[t] || 0) >= 5), themes.map(t => t + ' ' + (by[t] || 0)).join(', ')];
+});
+test('Levels pick distinct landmarks; Red Flag District always has Genex Tower', () => {
+  const adv = { countries: { hunter: { name: 'Serbia' }, chloe: { name: 'Japan' } } };
+  let ok = true; const notes = [];
+  for (const k of LW.LEVEL_ORDER) {
+    const def = LW.LEVELS[k], lvl = new LW.Level(def);
+    const picks = LW.Landmarks.pick(def, adv, lvl.pw);
+    const ids = picks.map(p => p.lm.id);
+    if (new Set(ids).size !== ids.length || ids.length < 3) ok = false;
+    if (def.theme === 'industrial' && !ids.includes('genex')) ok = false;
+    notes.push(k + ':' + ids.length);
+  }
+  return [ok, notes.join(' ')];
+});
+test("Level 1 shows Zoe's home country, Level 7 ends with Chloe's", () => {
+  const adv = { countries: { hunter: { name: 'Serbia' }, chloe: { name: 'Japan' } } };
+  const l1 = LW.Landmarks.pick(LW.LEVELS.l1, adv, new LW.Level(LW.LEVELS.l1).pw);
+  const l7 = LW.Landmarks.pick(LW.LEVELS.l7, adv, new LW.Level(LW.LEVELS.l7).pw);
+  const first = l1[0].lm, last = l7[l7.length - 1].lm;
+  return [first.country === 'Serbia' && last.country === 'Japan', `level 1 opens with ${first.name}, level 7 ends with ${last.name}`];
+});
+test('Landmarks are spread out (no overlaps) and every one draws', () => {
+  let ok = true, minGap = 1e9;
+  for (const k of LW.LEVEL_ORDER) {
+    const def = LW.LEVELS[k]; if (def.theme === 'palace') continue;
+    const picks = LW.Landmarks.pick(def, null, new LW.Level(def).pw);
+    for (let i = 1; i < picks.length; i++) {
+      const gap = (picks[i].x - picks[i].lm.w / 2) - (picks[i - 1].x + picks[i - 1].lm.w / 2);
+      minGap = Math.min(minGap, gap); if (gap < 0) ok = false;
+    }
+  }
+  const blank = LW.LANDMARKS.filter(l => { const d = LW.Landmarks.sprite(l, 'street').getContext('2d').getImageData(0, 0, l.w, l.h).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n < 20; });
+  return [ok && !blank.length, `smallest gap between neighbours ${Math.round(minGap)}px, blank drawings: ${blank.length}`];
+});
 
 // ---------------------------------------------------------------- run
 const out = document.getElementById('out');

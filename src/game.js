@@ -51,6 +51,7 @@
     const def = LW.LEVELS[levelKey];
     state.levelNum = levelNum != null ? levelNum : (def.order != null ? def.order + 1 : 0);
     state.world = new LW.World(def, state.session);
+    state.landmarks = LW.Landmarks ? LW.Landmarks.pick(def, state.adv, state.world.level.pw) : null;
     state.camera.snap(state.world.player, state.world.level);
     state.effects = []; state.floaters = []; state.toasts = []; state.speech = []; state.pings = []; state.card = null;
     state.overlayT = 0;
@@ -375,7 +376,7 @@
     let cx = Math.round(cam.x), cy = Math.round(cam.y);
     if (state.shake > 0 && !state.modal) { cx += Math.round((Math.random() - 0.5) * 4); cy += Math.round((Math.random() - 0.5) * 3); }
     const t = state.t;
-    LW.Backgrounds.draw(ctx, L.theme, cx, t);
+    LW.Backgrounds.draw(ctx, L.theme, cx, t, { landmarks: state.landmarks });
     L.draw(ctx, cx, cy);
 
     for (const cp of w.checkpoints)

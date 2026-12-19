@@ -439,17 +439,20 @@
   };
 
   // Draw the full background for a theme at camera x (world px) and time t (seconds).
-  function draw(ctx, theme, cam, t) {
+  // opts.landmarks: from LW.Landmarks.pick - drawn just in front of the far layer.
+  function draw(ctx, theme, cam, t, opts) {
     const bg = get(theme);
     ctx.drawImage(bg.sky, 0, 0);
     if (bg.liveBehind) bg.live(ctx, cam, t);
     bg.layers.forEach((L, i) => {
       drawLayer(ctx, L, cam, t);
+      if (i === 0 && opts && opts.landmarks && LW.Landmarks) LW.Landmarks.draw(ctx, opts.landmarks, cam, theme, t);
       if (i === (bg.midAfter || 0) && bg.liveMid) bg.liveMid(ctx, cam, t);
     });
     if (!bg.liveBehind) bg.live(ctx, cam, t);
     const hz = HAZE[theme];
     if (hz) { ctx.globalAlpha = hz[1]; px(ctx, 0, 0, hz[0], W, H); ctx.globalAlpha = 1; }
+    if (opts && opts.landmarks && LW.Landmarks) LW.Landmarks.drawLabels(ctx);
   }
 
   LW.Backgrounds = { draw, themes: Object.keys(BG), rim: theme => RIM[theme] || 'rgba(255,255,255,0.7)' };
