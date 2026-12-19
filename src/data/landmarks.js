@@ -309,9 +309,46 @@ LW.LANDMARKS = [
       for (const x of [3, 79]) { g.r(x, 22, 3, 40); g.d(x + 1.5, 22, 3, 3); }
       g.L(); g.p([36, 62, 36, 44, 42, 38, 48, 44, 48, 62]); g.r(20, 42, 4, 8); g.r(60, 42, 4, 8);
     } },
-  { id: 'gatewayindia', name: 'GATEWAY OF INDIA', city: 'MUMBAI', country: 'India', themes: ['sunset', 'street'], w: 56, h: 50,
-    colors: { body: '#c8a86c', light: '#ecd8a8' },
-    draw(g) { g.r(2, 10, 52, 40); for (const x of [4, 22, 42]) g.r(x, 2, 10, 10); g.d(9, 4, 4, 4); g.d(47, 4, 4, 4); g.X(); g.p([20, 50, 20, 28, 28, 18, 36, 28, 36, 50]); g.L(); g.r(7, 24, 5, 10); g.r(44, 24, 5, 10); } },
+  // Gateway of India (proportions from a photo): the tall central block with its inscription
+  // panel and row of brackets, flanked by two towers with domed turrets and the flagpole
+  // between them; the big pointed arch (sky showing through); lower wings under a projecting
+  // cornice, each with a lattice window over a small pointed doorway. Yellow basalt.
+  { id: 'gatewayindia', name: 'GATEWAY OF INDIA', city: 'MUMBAI', country: 'India', themes: ['sunset', 'street'], w: 72, h: 52,
+    paint: true, flat: true,
+    draw(g) {
+      const body = '#bca07a', lit = '#d2b892', sh = '#9a7e5c', dk = '#4a3a2e', trim = '#e2cea8';
+      const pointed = (x0, x1, spring, apex, bottom) => { const m = (x0 + x1) / 2; g.p([x0, bottom, x0, spring, x0 + (x1 - x0) * 0.18, spring - (spring - apex) * 0.6, m, apex, x1 - (x1 - x0) * 0.18, spring - (spring - apex) * 0.6, x1, spring, x1, bottom]); };
+      g.F(body);
+      g.r(2, 23, 68, 29);                                   // wings
+      g.r(27, 14, 18, 38);                                  // central block
+      for (const x of [20, 45]) { g.r(x, 15, 7.4, 37); g.r(x - 0.5, 47, 8.4, 5); }   // towers with plinths
+      for (const x of [21, 46]) {                           // turrets: drum, dome, finial
+        g.r(x, 9, 5, 6); g.d(x + 2.5, 9.2, 2.6, 2.8); g.r(x + 2, 4.5, 1, 2);
+      }
+      g.r(0, 30, 72, 2);                                    // projecting cornice
+      g.F(lit); g.r(2, 23, 18, 1); g.r(52, 23, 18, 1); g.r(27, 14, 18, 1); g.r(0, 30, 72, 1);
+      for (const x of [20, 45]) { g.r(x, 15, 1, 32); g.r(x - 1, 14.5, 9.4, 1); g.r(x, 9, 1, 6); }
+      g.F(sh); g.r(44, 15, 1, 37); g.r(51.5, 15, 1.4, 32); g.r(68, 24, 2, 28);
+      // inscription panel and the bracket gallery
+      g.F(trim); g.r(28, 18, 16, 4.6);
+      g.F(sh); for (let y = 19; y < 22.6; y += 1.2) g.r(29, y, 14, 0.6);
+      g.F(dk); for (let x = 28.4; x < 44; x += 2.2) g.r(x, 24, 1.1, 4.4);
+      g.F(trim); g.r(27, 23, 18, 1); g.r(27, 28.6, 18, 1);
+      // wing friezes, lattice windows and doorways
+      for (const [fx, wx, dx] of [[8.5, 10.3, 12], [53, 54.5, 56]]) {
+        g.F(sh); g.r(fx, 26.4, 10.5, 2);
+        g.F(sh); pointed(wx - 1, wx + 8.4, 38, 34.6, 42.6);
+        g.F(trim); pointed(wx, wx + 7.4, 38.4, 35.8, 42);
+        g.F(sh); for (let y = 37; y < 42; y += 1.6) g.r(wx + 0.5, y, 6.4, 0.6); for (let x = wx + 1; x < wx + 7; x += 1.6) g.r(x, 36.4, 0.6, 5.6);
+        g.F(dk); pointed(dx, dx + 4, 47, 44.6, 52);
+      }
+      g.F(dk); for (let x = 3; x < 70; x += 2.6) if (x < 20 || x > 52) g.r(x, 32, 1, 1.2);   // cornice brackets
+      // the great arch: carved frame, then open to the sky
+      g.F(trim); pointed(28.6, 43.8, 40, 31.6, 52);
+      g.F(sh); pointed(29.4, 43, 40.4, 33, 52);
+      g.X(); pointed(30.2, 42.2, 40.8, 34.6, 52);
+      g.F('#8a8a8a'); g.r(35.6, 0, 0.8, 14);                // flagpole
+    } },
   { id: 'watarun', name: 'WAT ARUN', city: 'BANGKOK', country: 'Thailand', themes: ['train', 'sunset'], w: 60, h: 84,
     draw(g) { g.p([4, 84, 22, 40, 26, 14, 28, 2, 30, 2, 32, 14, 36, 40, 56, 84]); for (const x of [8, 52]) g.p([x - 5, 84, x, 58, x + 5, 84]); g.L(); for (let y = 46; y < 82; y += 8) g.r(23 - (y - 46) * 0.3, y, 14 + (y - 46) * 0.6, 1); } },
   { id: 'halong', name: 'HA LONG BAY', city: 'VIETNAM', country: 'Vietnam', themes: ['country', 'train'], w: 96, h: 46,
