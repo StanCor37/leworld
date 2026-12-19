@@ -458,7 +458,7 @@
     const base = LW.Touch.enabled ? 60 : VH - 28;      // above the touch buttons and Hunter
     const x = Math.round(LW.VIEW_W / 2 - tw / 2), y = base + Math.round((1 - Math.min(1, cd.t * 6)) * 10);
     ctx.globalAlpha = Math.max(0, a);
-    LW.roundBox(ctx, x, y, tw, 25, '#2b2633', cd.kind === 'book' ? P.v : P.a);
+    LW.roundBox(ctx, x, y, tw, 25, LW.CHROME.panel, cd.kind === 'book' ? P.v : P.a);
     LW.Sprites.draw(ctx, cd.look, 0, x + 13, y + 20);
     F.draw(ctx, l1, x + 26, y + 4, { color: cd.kind === 'book' ? P.w : P.a });
     F.draw(ctx, l2, x + 26, y + 14, { color: cd.kind === 'book' ? P.v : P.w });
@@ -512,7 +512,7 @@
 
   function drawBossBar(b) {
     const w = 150, x = Math.round(LW.VIEW_W / 2 - w / 2), y = VH - 17;
-    LW.roundBox(ctx, x, y, w, 14, '#2b2633', P.w);
+    LW.roundBox(ctx, x, y, w, 14, LW.CHROME.panel, P.w);
     F.draw(ctx, b.name, x + 6, y + 4, { color: P.g });
     for (let i = 0; i < 3; i++) {
       const sx = x + 82 + i * 21;
@@ -528,7 +528,7 @@
   function drawDefeat() {
     dim(Math.min(0.7, state.overlayT * 2));
     const ox = Math.round((LW.VIEW_W - 320) / 2);
-    LW.roundBox(ctx, ox + 46, 34, 228, 112, '#2b2633', P.w);
+    LW.roundBox(ctx, ox + 46, 34, 228, 112, LW.CHROME.panel, P.w);
     F.draw(ctx, 'OUCH.', LW.VIEW_W / 2, 44, { color: P.r, scale: 3, align: 'center', outline: P.k });
     F.draw(ctx, 'THREE HITS. ZOE DUSTS OFF', LW.VIEW_W / 2, 74, { color: P.w, align: 'center' });
     F.draw(ctx, 'HER SENSIBLE BOOTS.', LW.VIEW_W / 2, 84, { color: P.w, align: 'center' });
@@ -541,7 +541,7 @@
     const w = state.world;
     dim(Math.min(0.6, state.overlayT * 2));
     const ox = Math.round((LW.VIEW_W - 320) / 2);
-    LW.roundBox(ctx, ox + 40, 28, 240, 124, '#2b2633', P.w);
+    LW.roundBox(ctx, ox + 40, 28, 240, 124, LW.CHROME.panel, P.w);
     F.draw(ctx, 'LEVEL COMPLETE!', LW.VIEW_W / 2, 36, { color: P.g, scale: 2, align: 'center', outline: P.k });
     const tot = w.itemTotals(), lid = w.level.id;
     F.draw(ctx, 'BOOKS  ' + LW.Session.count(state.session, lid, 'book') + ' / ' + tot.book, LW.VIEW_W / 2, 62, { color: P.v, align: 'center' });

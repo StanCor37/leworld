@@ -75,7 +75,7 @@
 
   function drawMap(ctx, x, y, from, to, progress, t, opts) {
     opts = opts || {};
-    LW.roundBox(ctx, x - 3, y - 3, MW + 6, MH + 6, '#2b2633', P.w);
+    LW.roundBox(ctx, x - 3, y - 3, MW + 6, MH + 6, LW.CHROME.panel, P.w);
     ctx.drawImage(mapBase(), x, y);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, MW, MH); ctx.clip();
     for (let k = 0; k <= 60; k++) {                       // dotted route
@@ -115,12 +115,12 @@
 
   // Lays out and draws the chat; only the newest messages that fit are shown.
   function drawPhone(ctx, x, y, w, h, msgs, typing, t) {
-    LW.roundBox(ctx, x - 4, y - 4, w + 8, h + 12, '#2b2633', P.k);
-    ctx.fillStyle = '#4a4458'; ctx.fillRect(x - 3, y - 3, w + 6, 1);
+    LW.roundBox(ctx, x - 4, y - 4, w + 8, h + 12, LW.CHROME.panel, P.k);
+    ctx.fillStyle = LW.CHROME.panelHi; ctx.fillRect(x - 3, y - 3, w + 6, 1);
     ctx.fillStyle = LM.bg; ctx.fillRect(x, y, w, h);
     ctx.fillStyle = LM.head; ctx.fillRect(x, y, w, 14); ctx.fillStyle = LM.head2; ctx.fillRect(x, y + 14, w, 1);
     logo(ctx, x + 4, y + 4);
-    ctx.fillStyle = '#4a4458'; ctx.fillRect(x + w / 2 - 8, y + h + 3, 16, 3);
+    ctx.fillStyle = LW.CHROME.panelHi; ctx.fillRect(x + w / 2 - 8, y + h + 3, 16, 3);
     const top = y + 18, bottom = y + h - 3, maxW = w - 40;
     const items = msgs.map(([who, text]) => {
       if (who === 'sys') { const lines = F.wrap(text, w - 16); return { who, lines, h: lines.length * 9 + 5 }; }
@@ -177,7 +177,7 @@
     F.wrap(line, w - 12).forEach((l, i) => F.draw(ctx, l, x + 6, y + 96 + i * 9, { color: '#55556a' }));
   }
   function drawMatch(ctx, t, adv) {
-    ctx.fillStyle = '#2a1440'; ctx.fillRect(0, 0, LW.VIEW_W, VH);
+    ctx.fillStyle = LW.CHROME.splash; ctx.fillRect(0, 0, LW.VIEW_W, VH);
     for (let i = 0; i < 24; i++) {
       const hx = (i * 41 + Math.sin(t + i) * 6) % LW.VIEW_W, hy = VH - ((t * 25 + i * 37) % (VH + 10));
       LW.Sprites.draw(ctx, 'heart_small', 0, hx, hy, { topLeft: true });
@@ -262,7 +262,7 @@
     }
     // skip button
     const r = this.skipRect;
-    LW.roundBox(ctx, r.x, r.y, r.w, r.h, '#2b2633', P.i);
+    LW.roundBox(ctx, r.x, r.y, r.w, r.h, LW.CHROME.panel, P.i);
     F.draw(ctx, 'SKIP >', r.x + r.w / 2, r.y + 3, { color: P.w, align: 'center' });
   };
 

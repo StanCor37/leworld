@@ -47,7 +47,7 @@
 
   function dialog(ctx, who, text) {
     const x = 8, y = 4, w = LW.VIEW_W - 16, h = 54;   // top of the screen: the couple stays visible
-    LW.roundBox(ctx, x, y, w, h, '#2b2633', P.w);
+    LW.roundBox(ctx, x, y, w, h, LW.CHROME.panel, P.w);
     LW.roundBox(ctx, x + 5, y + 5, 44, 44, who === 'hunter' ? '#ffcf8a' : '#d9c4ff', P.k);
     ctx.drawImage(LW.Sprites.get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe'), x + 6, y + 6, 42, 42);
     const nw = F.draw(ctx, LW.NAMES[who === 'hunter' ? 'hunter' : 'chloe'], x + 56, y + 6, { color: who === 'hunter' ? P.a : P.p });
@@ -172,7 +172,7 @@
     F.draw(ctx, 'MODE', ox + 172, y + 22, { color: P.i }); F.draw(ctx, LW.CFG.difficulty[s.difficulty].label, ox + 280, y + 22, { color: P.w, align: 'right' });
     ctx.globalAlpha = 1;
     if (t > 1.2) {
-      LW.roundBox(ctx, ox + 80, 88, 160, 4 + 3 * 15 + 3, '#2b2633', P.w);
+      LW.roundBox(ctx, ox + 80, 88, 160, 4 + 3 * 15 + 3, LW.CHROME.panel, P.w);
       const note = this.menu.draw(ctx, ox + 83, 91, 154, this.T);
       if (note) F.draw(ctx, note, LW.VIEW_W / 2, 146, { color: P.g, align: 'center', outline: P.k });
     }
@@ -181,7 +181,7 @@
   Ending.prototype.drawList = function (ctx) {
     const s = this.stats, per = 6;
     px(ctx, 0, 0, P.k, LW.VIEW_W, VH);
-    LW.roundBox(ctx, 10, 6, LW.VIEW_W - 20, VH - 12, '#2b2633', P.v);
+    LW.roundBox(ctx, 10, 6, LW.VIEW_W - 20, VH - 12, LW.CHROME.panel, P.v);
     F.draw(ctx, 'YOUR READING LIST', LW.VIEW_W / 2, 12, { color: P.g, scale: 2, align: 'center' });
     if (!s.reading.length) F.draw(ctx, 'NO BOOKS YET. THE LIBRARY AWAITS.', LW.VIEW_W / 2, 80, { color: P.w, align: 'center' });
     s.reading.slice(this.page * per, this.page * per + per).forEach(([title, author], i) => {

@@ -114,7 +114,7 @@
     const a = (Math.sin(t * 2) + 1) / 2 * Math.PI / 2;
     ctx.save(); ctx.translate(LW.VIEW_W / 2, 70); ctx.rotate(-a);
     ctx.fillStyle = P.k; ctx.fillRect(-14, -24, 28, 48);
-    ctx.fillStyle = '#4a4458'; ctx.fillRect(-13, -23, 26, 46);
+    ctx.fillStyle = LW.CHROME.panelHi; ctx.fillRect(-13, -23, 26, 46);
     ctx.fillStyle = '#ff4f8a'; ctx.fillRect(-11, -19, 22, 36);
     ctx.fillStyle = P.w; ctx.fillRect(-3, 19, 6, 2);
     ctx.restore();

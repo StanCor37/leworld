@@ -56,7 +56,7 @@
   function touchButton(ctx, cx, cy, r, icon, pressed, label) {
     ctx.globalAlpha = pressed ? 0.85 : 0.5;
     const blob = (rr, col) => { ctx.fillStyle = col; for (let y = -rr; y <= rr; y++) { const hw = Math.round(Math.sqrt(rr * rr - y * y)); ctx.fillRect(cx - hw, cy + y, hw * 2 + 1, 1); } };
-    blob(r, P.k); blob(r - 1, pressed ? P.p : P.Z); blob(r - 3, pressed ? '#ffb0d0' : '#6a6280');
+    blob(r, P.k); blob(r - 1, pressed ? P.p : P.Z); blob(r - 3, pressed ? '#ffb0d0' : '#6a7390');
     ctx.globalAlpha = 1;
     const c = P.w;
     if (icon === 'left' || icon === 'right') {
@@ -89,12 +89,12 @@
   // Phone frame centred at cx; returns the screen rect.
   function phone(ctx, cx, top, w, h) {
     const x = Math.round(cx - w / 2);
-    LW.roundBox(ctx, x - 4, top - 4, w + 8, h + 12, '#2b2633', P.k);
-    px(ctx, x - 3, top - 3, '#4a4458', w + 6, 1);
+    LW.roundBox(ctx, x - 4, top - 4, w + 8, h + 12, LW.CHROME.panel, P.k);
+    px(ctx, x - 3, top - 3, LW.CHROME.panelHi, w + 6, 1);
     px(ctx, x, top, LM.bg, w, h);
     px(ctx, x, top, LM.head, w, 13); px(ctx, x, top + 13, LM.head2, w, 1);
     logo(ctx, x + 4, top + 4);
-    px(ctx, cx - 8, top + h + 2, '#4a4458', 16, 3);
+    px(ctx, cx - 8, top + h + 2, LW.CHROME.panelHi, 16, 3);
     return { x, y: top + 14, w, h: h - 14 };
   }
 
@@ -132,7 +132,7 @@
 
   // "IT'S A MATCH!" splash. t animates hearts.
   function matchSplash(ctx, t) {
-    px(ctx, 0, 0, '#2a1440', LW.VIEW_W, LW.VIEW_H);
+    px(ctx, 0, 0, LW.CHROME.splash, LW.VIEW_W, LW.VIEW_H);
     for (let i = 0; i < 24; i++) {
       const hx = (i * 41 + Math.sin(t + i) * 6) % LW.VIEW_W, hy = LW.VIEW_H - ((t * 25 + i * 37) % (LW.VIEW_H + 10));
       S().draw(ctx, 'heart_small', 0, hx, hy, { topLeft: true });
@@ -148,7 +148,7 @@
   function dialogBox(ctx, who, text, y) {
     y = y == null ? 128 : y;
     const x = 8, w = LW.VIEW_W - 16, h = 44;
-    LW.roundBox(ctx, x, y, w, h, '#2b2633', P.w);
+    LW.roundBox(ctx, x, y, w, h, LW.CHROME.panel, P.w);
     const img = S().get(who === 'hunter' ? 'portrait_hunter' : 'portrait_chloe');
     LW.roundBox(ctx, x + 4, y + 4, 36, 36, who === 'hunter' ? '#ffcf8a' : '#d9c4ff', P.k);
     ctx.drawImage(img, x + 6, y + 6, 32, 32);

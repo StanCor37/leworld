@@ -44,7 +44,7 @@
     items.forEach((it, i) => {
       const yy = y + i * ROW, on = i === this.sel;
       this.rects.push({ x, y: yy, w, h: ROW - 1 });
-      if (on) LW.roundBox(ctx, x, yy, w, ROW - 1, '#4a1e3a', P.p);
+      if (on) LW.roundBox(ctx, x, yy, w, ROW - 1, LW.CHROME.select, LW.CHROME.selectEdge);
       if (on) LW.Sprites.draw(ctx, 'heart_small', 0, x + 3, yy + 4 + (Math.floor(t * 3) % 2), { topLeft: true });
       F.draw(ctx, it.label, x + 13, yy + 4, { color: on ? P.w : P.i });
       if (it.value) {
@@ -57,7 +57,7 @@
   };
 
   function dim(ctx, a) { ctx.globalAlpha = a; ctx.fillStyle = P.k; ctx.fillRect(0, 0, LW.VIEW_W, VH); ctx.globalAlpha = 1; }
-  function panel(ctx, x, y, w, h) { LW.roundBox(ctx, x, y, w, h, '#2b2633', P.w); }
+  function panel(ctx, x, y, w, h) { LW.roundBox(ctx, x, y, w, h, LW.CHROME.panel, P.w); }
 
   // ---------------------------------------------------------------- title
   function drawLogo(ctx, cx, y, t) {
