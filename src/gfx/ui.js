@@ -103,7 +103,8 @@
     const maxW = scr.w - 34;
     const lines = F.wrap(text, maxW);
     const tw = Math.max.apply(null, lines.map(l => F.width(l)));
-    const bw = tw + 8, bh = lines.length * 7 + 5;
+    const LH = F.LINE;                      // line height of the current font (was a fixed 7)
+    const bw = tw + 8, bh = lines.length * LH + 5;
     const mine = who === 'me';
     const av = mine ? 'portrait_hunter' : 'portrait_chloe';
     const ax = mine ? scr.x + scr.w - 14 : scr.x + 2;
@@ -113,7 +114,7 @@
     LW.roundBox(ctx, ax - 1, y - 1, 14, 14, mine ? LM.me : '#bf8bea', P.k);
     ctx.drawImage(img, 5, 3, 14, 14, ax - 1, y - 1, 14, 14);
     LW.roundBox(ctx, bx, y, bw, bh, mine ? LM.me : LM.them, P.k);
-    lines.forEach((l, i) => F.draw(ctx, l, bx + 4, y + 3 + i * 7, { color: mine ? P.w : LM.ink }));
+    lines.forEach((l, i) => F.draw(ctx, l, bx + 4, y + 3 + i * LH, { color: mine ? P.w : LM.ink }));
     return bh + 4;
   }
 

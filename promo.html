@@ -830,8 +830,8 @@ function km(a, b) {
 const KM_N = km([44.0, 21.0], [36.2, 138.3]), KM = KM_N.toLocaleString('en-US');
 const CHAT = LW.STORY.intro.map(([w, x]) => [w, x.replace('{HUNTER_COUNTRY}', 'SERBIA').replace('{CHLOE_COUNTRY}', 'JAPAN').replace('{KM}', KM)]);
 function chatH(scr, who, text) {
-  if (who === 'sys') return F.wrap(text, scr.w - 12).length * 7 + 4;
-  return F.wrap(text, scr.w - 34).length * 7 + 5 + 4;
+  if (who === 'sys') return F.wrap(text, scr.w - 12).length * F.LINE + 4;
+  return F.wrap(text, scr.w - 34).length * F.LINE + 5 + 4;
 }
 function drawChat(t) {
   const r = storySec.getBoundingClientRect(), vh = innerHeight;
@@ -847,7 +847,7 @@ function drawChat(t) {
   for (let i = 0; i < n; i++) {
     const [who, text] = CHAT[i];
     if (who === 'sys') {
-      F.wrap(text, scr.w - 12).forEach((l, k) => F.draw(ctx, l, scr.x + scr.w / 2, y + k * 7, { color: '#a07090', align: 'center' }));
+      F.wrap(text, scr.w - 12).forEach((l, k) => F.draw(ctx, l, scr.x + scr.w / 2, y + k * F.LINE, { color: '#a07090', align: 'center' }));
       y += chatH(scr, who, text);
     } else y += LW.UI.chatBubble(ctx, scr, y, who === 'hunter' ? 'me' : 'them', text);
   }
