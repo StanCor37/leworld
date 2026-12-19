@@ -125,8 +125,8 @@
     if (!lm) return [];
     const span = (levelPw || 4000) * PARALLAX + LW.VIEW_W;
     const last = LW.LEVEL_ORDER ? LW.LEVEL_ORDER.length - 1 : 6;
-    // Home landmark greets Zoe on the first screen, Chloe's waits near the end, others mid-level.
-    let x = def.order === 0 ? Math.round(LW.VIEW_W * 0.65) : def.order === last ? Math.round(span - LW.VIEW_W * 0.6) : Math.round(span * 0.5);
+    // Never on the opening screen: mid-level, except Chloe's, which waits near the end.
+    let x = def.order === last ? Math.round(span - LW.VIEW_W * 0.6) : Math.round(span * 0.5);
     if (def.theme === 'palace') {
       // paintings hang in the gaps between the stained-glass windows
       const k = Math.max(0, Math.round((x - 212) / 330)); x = 102 + 110 * (1 + k * 3);
