@@ -25,16 +25,19 @@
   function sprite(lm, theme) {
     const key = lm.id + '|' + theme;
     if (cache[key]) return cache[key];
-    const st = STYLE[theme] || STYLE.street;
+    // A landmark can bring its own palette (e.g. Genex's concrete) to stand out; otherwise
+    // it is a silhouette in the level's colours. S = shade, D = dark windows.
+    const st = Object.assign({}, STYLE[theme] || STYLE.street, lm.palette || {});
     const c = LW.makeCanvas(lm.w, lm.h), x = c.getContext('2d');
     let mode = 'B';
+    const COL = { B: 'body', L: 'light', S: 'shade', D: 'dark' };
     const set = () => {
       x.globalCompositeOperation = mode === 'X' ? 'destination-out' : 'source-over';
-      x.fillStyle = mode === 'L' ? st.light : st.body;
+      x.fillStyle = st[COL[mode]] || st.body;
     };
     const path = (fn) => { set(); x.beginPath(); fn(); x.closePath(); x.fill(); };
     const g = {
-      B() { mode = 'B'; }, L() { mode = 'L'; }, X() { mode = 'X'; },
+      B() { mode = 'B'; }, L() { mode = 'L'; }, X() { mode = 'X'; }, S() { mode = 'S'; }, D() { mode = 'D'; },
       r(a, b, w, h) { set(); x.fillRect(a, b, w, h); },
       p(pts) { path(() => { x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); }); },
       c(cx, cy, r) { path(() => x.arc(cx, cy, r, 0, Math.PI * 2)); },
@@ -46,6 +49,16 @@
     // crisp pixels: snap every edge pixel to fully on or off
     const img = x.getImageData(0, 0, lm.w, lm.h), d = img.data;
     for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0;
+    if (st.outline) {
+      // a 1px dark outline so a featured landmark separates from busy backgrounds
+      const [orr, og, ob] = LW.hexToRgb(st.outline), W = lm.w, Hh = lm.h, solid = i => d[i * 4 + 3] === 255;
+      const mark = [];
+      for (let yy = 0; yy < Hh; yy++) for (let xx = 0; xx < W; xx++) {
+        const i = yy * W + xx; if (solid(i)) continue;
+        if ((xx > 0 && solid(i - 1)) || (xx < W - 1 && solid(i + 1)) || (yy > 0 && solid(i - W)) || (yy < Hh - 1 && solid(i + W))) mark.push(i);
+      }
+      for (const i of mark) { d[i * 4] = orr; d[i * 4 + 1] = og; d[i * 4 + 2] = ob; d[i * 4 + 3] = 255; }
+    }
     x.putImageData(img, 0, 0);
     return (cache[key] = c);
   }
@@ -126,7 +139,9 @@
       const base = st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) : st.base;
       const top = base - lm.h;
       ctx.drawImage(img, sx - Math.round(lm.w / 2), top);
-      label(ctx, lm, sx, top - 19, st.label);
+      // tall landmarks reach the HUD: put their label beside them instead of on top
+      if (top - 19 < LW.HUD_H + 3) label(ctx, lm, sx + Math.round(lm.w / 2) + Math.ceil(LW.Font.width(lm.name) / 2) + 6, top + 26, st.label);
+      else label(ctx, lm, sx, top - 19, st.label);
     }
   }
 

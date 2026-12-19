@@ -11,11 +11,29 @@ window.LW = window.LW || {};
 
 LW.LANDMARKS = [
   // ---------------------------------------------------------------- Europe
-  { id: 'genex', name: 'GENEX TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial'], w: 56, h: 96,
+  // Genex Tower (Western City Gate): tall residential slab between two round shafts, a lower
+  // office slab, and the central shaft carrying the two-storey bridge and the revolving
+  // restaurant. Drawn in its own concrete palette with an outline so it stands out.
+  { id: 'genex', name: 'GENEX TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial'], w: 74, h: 118,
+    palette: { body: '#e8e2e4', shade: '#c2babe', dark: '#4c5c86', light: '#ffd56b', outline: '#2a1d24' },
     draw(g) {
-      g.r(4, 30, 18, 66); g.r(32, 16, 18, 80); g.r(20, 30, 14, 9);          // two towers + top bridge
-      g.r(35, 6, 12, 11); g.r(40, 0, 2, 7);                                   // round restaurant on top
-      g.L(); for (let y = 42; y < 92; y += 6) { g.r(7, y, 12, 1); g.r(35, y - 10, 12, 1); } g.r(36, 9, 10, 2);
+      // residential tower (west): slab with an arched roof, round shafts on both sides
+      g.r(10, 22, 26, 95); g.d(23, 23, 13, 3);
+      g.S(); g.r(2, 24, 8, 93); g.r(1, 21, 10, 4); g.r(36, 25, 6, 92);
+      // office tower (east): lower slab with its own arched roof and a slim side shaft
+      g.B(); g.r(55, 44, 15, 73); g.d(62.5, 45, 7.5, 2);
+      g.S(); g.r(69, 46, 4, 71);
+      // central shaft, the bridge to the west tower, and the revolving restaurant on top
+      g.r(47, 18, 8, 99);
+      g.B(); g.r(42, 40, 13, 11);
+      g.r(46, 9, 10, 10); g.e(51, 10, 10, 2.5); g.r(47, 4, 8, 6); g.r(49, 2, 4, 3); g.r(50, 1, 1, 2);
+      // windows: blue bands of flats and offices, a few lit
+      g.D();
+      for (let y = 28; y < 114; y += 3) for (let x = 12; x < 34; x += 4) g.r(x, y, 3, 2);
+      for (let y = 49; y < 114; y += 3) for (let x = 57; x < 68; x += 3) g.r(x, y, 2, 2);
+      g.r(43, 43, 11, 1); g.r(43, 47, 11, 1); g.r(45, 12, 12, 1);
+      g.L();
+      for (const [x, y] of [[16, 37], [24, 52], [12, 70], [28, 85], [20, 100], [60, 58], [63, 79], [57, 97], [48, 12]]) g.r(x, y, 3, 2);
     } },
   { id: 'avala', name: 'AVALA TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial', 'country'], w: 22, h: 92,
     draw(g) { g.p([2, 92, 20, 92, 12, 52, 10, 52]); g.r(10, 16, 2, 38); g.e(11, 26, 6, 4); g.r(10.5, 0, 1, 18); g.L(); g.r(7, 25, 8, 1); } },
