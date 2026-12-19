@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LeWorld clip cards</title>
+<!-- Draws the 1080x1920 editorial frame for each vertical clip (TikTok / Reels / Shorts).
+     The game window is left transparent; tools/make-clips.py puts the game frames behind it.
+     Open with the dev server running and call saveAll() to write tools/snaps/card_<clip>.png. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #888; }
+  canvas { width: 270px; height: 480px; margin: 8px; }
+</style>
+</head>
+<body>
+<script>
+const W = 1080, H = 1920;
+const INK = '#1a1423', BASE = '#c9d2e7', CREAM = '#fcf6e7', BLUE = '#2b3bff', ACID = '#7cff2b';
+// the game window (320x180 shown at 3x) – keep in sync with make-clips.py
+const GAME = { x: 60, y: 640, w: 960, h: 540 };
+const URL_TEXT = 'stancor37.github.io/leworld';
+
+// Headline lines: segments are [text, style]; style: '' plain, 'hl' blue block, 'acid' green block, 'serif' italic.
+const CARDS = {
+  shot: { head: [[['She throws ', ''], ['male', 'hl']], [['loneliness', 'hl'], [' at men.', '']]],
+          sub: 'Read three books, unlock the special attack.' },
+  book: { size: 84, head: [[['“One is not born,', '']], [['but rather becomes,', '']], [['a woman.”', 'hl']]],
+          sub: 'Simone de Beauvoir, The Second Sex.\nOne of 50 real books Zoe picks up.' },
+  fall: { head: [[['The countryside', '']], [['wants her ', ''], ['flat.', 'hl']]],
+          sub: 'Seven levels between Zoe and a first date.' },
+  flex: { head: [[['“Babe, wait!', '']], [['I can ', ''], ['change!”', 'hl']]],
+          sub: 'He can’t. The ex is a level.' },
+  phase: { head: [[['“It’s just a', '']], [['phase.”', 'hl']]],
+          sub: 'Says a man in a traffic cone. Zoe disagrees.' },
+  pride: { head: [[['“Why do you need', '']], [['a ', ''], ['Pride parade?”', 'hl']]],
+          sub: '“There’s no straight pride,” he adds,\nunder a crossed-out EU flag.' },
+  map:  { head: [[['A first date on', '']], [['another ', ''], ['continent.', 'hl']]],
+          sub: 'Chloe texts between levels. Zoe keeps running.' },
+  boss: { head: [[['Final boss:', '']], [['the Pontiff.', 'hl']]],
+          sub: '“God created Adam and Eve,\nnot Adam and Steve.”' }
+};
+
+// Layouts. TikTok/Shorts: the original. Reels: everything raised so it stays above
+// Instagram's caption and username (bottom ~420px) and below its header (top ~220px).
+const LAYOUTS = {
+  card: { kick: 250, head: 400, game: GAME, cta: 1450 },
+  reel: { kick: 262, head: 392, game: { x: 60, y: 560, w: 960, h: 540 }, cta: 1330 }
+};
+
+function card(name, layout) {
+  const c = CARDS[name], Lo = LAYOUTS[layout || 'card'];
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  x.fillStyle = BASE; x.fillRect(0, 0, W, H);
+
+  // kicker
+  x.fillStyle = INK; x.font = '500 30px "Geist Mono"'; x.textBaseline = 'alphabetic';
+  x.fillText('LEWORLD', 60, Lo.kick);
+  const kw = x.measureText('A PIXEL PLATFORMER').width;
+  x.fillText('A PIXEL PLATFORMER', W - 60 - kw, Lo.kick);
+  x.fillRect(60, Lo.kick + 18, W - 120, 3);
+
+  // headline
+  const size = c.size || 96, lh = Math.round(size * 1.16);
+  let y = c.head.length > 2 ? Lo.head - 20 : Lo.head;
+  for (const line of c.head) {
+    let cx = 60;
+    for (const [t, st] of line) {
+      if (!t) continue;
+      x.font = st === 'serif' ? `italic 400 ${size + 8}px "Instrument Serif"` : `500 ${size}px Geist`;
+      x.letterSpacing = st === 'serif' ? '0px' : '-4px';
+      const w = x.measureText(t).width;
+      if (st === 'hl' || st === 'acid') {
+        x.fillStyle = st === 'hl' ? BLUE : ACID;
+        x.fillRect(cx - 6, y - size * 0.84, w + 12, size * 1.06);
+        x.fillStyle = st === 'hl' ? '#fff' : INK;
+      } else x.fillStyle = INK;
+      x.fillText(t, cx, y);
+      cx += w;
+    }
+    y += lh;
+  }
+  x.letterSpacing = '0px';
+
+  // game window: ink frame with a pixel drop shadow, hole left transparent
+  const g = Lo.game;
+  x.fillStyle = INK;
+  x.fillRect(g.x + 12, g.y + 12, g.w + 6, g.h + 6);           // shadow
+  x.fillRect(g.x - 6, g.y - 6, g.w + 12, g.h + 12);           // frame
+  x.clearRect(g.x, g.y, g.w, g.h);
+
+  // subline
+  x.fillStyle = INK; x.font = 'italic 400 56px "Instrument Serif"';
+  wrap(x, c.sub, 60, g.y + g.h + 110, W - 120, 64);
+
+  // call to action (kept above TikTok's bottom caption area)
+  const by = Lo.cta;
+  x.font = '500 40px "Geist Mono"';
+  const label = 'PLAY FREE ↗';
+  const lw = x.measureText(label).width;
+  x.fillStyle = INK; x.fillRect(60, by, lw + 56, 84);
+  x.fillStyle = ACID; x.fillText(label, 88, by + 56);
+  return cv;
+}
+
+function wrap(x, text, left, top, maxW, lh) {
+  // \n forces a line break
+  const words = text.replace(/\n/g, ' \n ').split(' ').filter(Boolean); let line = '', y = top;
+  for (const w of words) {
+    if (w === '\n') { x.fillText(line, left, y); line = ''; y += lh; continue; }
+    const t = line ? line + ' ' + w : w;
+    if (x.measureText(t).width > maxW && line) { x.fillText(line, left, y); line = w; y += lh; }
+    else line = t;
+  }
+  if (line) x.fillText(line, left, y);
+}
+
+async function saveAll() {
+  await document.fonts.load('500 96px Geist'); await document.fonts.load('500 40px "Geist Mono"');
+  await document.fonts.load('italic 400 56px "Instrument Serif"'); await document.fonts.ready;
+  const out = [];
+  for (const n of Object.keys(CARDS)) {
+    const cv = card(n); document.body.appendChild(cv);
+    await fetch('/snap?name=card_' + n, { method: 'POST', body: cv.toDataURL('image/png') });
+    out.push(n);
+  }
+  return out;
+}
+
+// Instagram Reels versions: saveReels('pride') writes tools/snaps/reel_pride.png
+async function saveReels(...names) {
+  await saveAll.fontsReady();
+  for (const n of names) {
+    const cv = card(n, 'reel'); document.body.appendChild(cv);
+    await fetch('/snap?name=reel_' + n, { method: 'POST', body: cv.toDataURL('image/png') });
+  }
+  return names;
+}
+saveAll.fontsReady = async () => {
+  await document.fonts.load('500 96px Geist'); await document.fonts.load('500 40px "Geist Mono"');
+  await document.fonts.load('italic 400 56px "Instrument Serif"'); await document.fonts.ready;
+};
+</script>
+</body>
+</html>
