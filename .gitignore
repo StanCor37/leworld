@@ -4,3 +4,9 @@ dist/
 LeWorld.zip
 .claude/
 __pycache__/
+
+# marketing material and clip-making tools stay off git (website and game only)
+marketing/
+tools/clip-cards.html
+tools/make-clips.py
+tools/record-clips.js
