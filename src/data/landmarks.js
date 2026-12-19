@@ -39,33 +39,106 @@ LW.LANDMARKS = [
       g.L();
       for (const [x, y] of [[13, 44], [21, 59], [9, 77], [25, 92], [17, 107], [57, 52], [65, 71], [53, 89], [61, 104]]) g.r(x, y, 3, 2);
     } },
-  { id: 'avala', name: 'AVALA TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial', 'country'], w: 22, h: 92,
-    draw(g) { g.p([2, 92, 20, 92, 12, 52, 10, 52]); g.r(10, 16, 2, 38); g.e(11, 26, 6, 4); g.r(10.5, 0, 1, 18); g.L(); g.r(7, 25, 8, 1); } },
-  { id: 'stsava', name: 'TEMPLE OF SAINT SAVA', city: 'BELGRADE', country: 'Serbia', themes: ['street', 'sunset'], w: 60, h: 66,
+  // Petrovaradin Fortress above the Danube: sloping bastion walls and the clock tower whose
+  // hands are swapped (the big hand shows the hours, readable from the river).
+  { id: 'petrovaradin', name: 'PETROVARADIN FORTRESS', city: 'NOVI SAD', country: 'Serbia', themes: ['country', 'street'], w: 64, h: 50,
     draw(g) {
-      g.r(6, 38, 48, 28); g.d(30, 38, 18, 20); g.r(29, 10, 2, 9);
-      g.d(10, 46, 6, 6); g.d(50, 46, 6, 6); g.r(4, 46, 12, 20); g.r(44, 46, 12, 20);
-      g.L(); for (let x = 14; x < 48; x += 8) g.r(x, 46, 3, 7); g.r(26, 52, 8, 14);
+      g.p([0, 50, 6, 32, 58, 32, 64, 50]);
+      g.r(14, 24, 14, 9); g.p([13, 25, 29, 25, 21, 19]);
+      g.r(36, 14, 10, 19); g.p([34, 15, 48, 15, 41, 4]); g.r(40.5, 0, 1, 5);
+      g.S(); for (let y = 36; y < 50; y += 4) g.r(4, y, 56, 1); g.p([41, 4, 48, 15, 41, 15]);
+      g.D(); for (const x of [16, 20, 24]) g.r(x, 27, 2, 3); g.r(38, 26, 2, 4); g.r(43, 26, 2, 4);
+      g.L(); g.c(41, 19, 3.4);
+      g.D(); g.r(40.5, 17, 1, 3); g.r(41, 19, 1.5, 1);
     } },
-  { id: 'eiffel', name: 'EIFFEL TOWER', city: 'PARIS', country: 'France', themes: ['street', 'sunset'], w: 42, h: 96,
+  // Eiffel Tower: four legs curving in from a wide base (one big arch between them), the legs
+  // joining at the second platform, then the long slender top. Lattice shown as dark bands.
+  { id: 'eiffel', name: 'EIFFEL TOWER', city: 'PARIS', country: 'France', themes: ['street', 'sunset'], w: 42, h: 104,
     draw(g) {
-      g.p([2, 96, 18, 26, 24, 26, 40, 96, 31, 96, 21, 64, 11, 96]);
-      g.r(7, 60, 28, 3); g.r(14, 42, 14, 3); g.r(19.5, 8, 3, 20); g.r(20.5, 0, 1, 9);
-      g.X(); g.e(21, 96, 8, 16);
-      g.L(); g.r(9, 61, 24, 1); g.r(16, 43, 10, 1);
+      const hw = h => 19.5 * Math.exp(-h / 28) + 0.8, cx = 21, Y = h => 104 - h;
+      const hs = [0, 4, 8, 12, 18, 24, 30, 36, 44, 54, 64, 76, 88, 94], L = [], R = [];
+      for (const h of hs) { L.push(cx - hw(h), Y(h)); R.unshift(cx + hw(h), Y(h)); }
+      g.p(L.concat(R));
+      g.r(cx - 1.5, 6, 3, 6); g.r(cx - 0.5, 0, 1, 7);                     // top lantern and antenna
+      g.r(cx - hw(18) - 1.5, Y(20), 2 * hw(18) + 3, 3);                       // first platform
+      g.r(cx - hw(36) - 1, Y(37), 2 * hw(36) + 2, 2);                         // second platform
+      g.r(cx - 2.5, Y(88), 5, 2);                                            // top platform
+      g.X(); g.e(cx, 104, 11, 12);                                           // the great arch
+      g.p([cx - 4.5, Y(20.5), cx + 4.5, Y(20.5), cx + 0.6, Y(34), cx - 0.6, Y(34)]);
+      g.D();                                                                  // lattice bands
+      for (let h = 3; h < 17; h += 4) { g.r(cx - hw(h) + 1, Y(h), 3, 1); g.r(cx + hw(h) - 4, Y(h), 3, 1); }
+      for (let h = 24; h < 34; h += 4) { g.r(cx - hw(h) + 1, Y(h), 3, 1); g.r(cx + hw(h) - 4, Y(h), 3, 1); }
+      for (let h = 41; h < 86; h += 5) g.r(cx - hw(h) + 1, Y(h), Math.max(1, 2 * hw(h) - 2), 1);
+      g.L(); g.r(cx - hw(18) - 1, Y(20), 2 * hw(18) + 2, 1); g.r(cx - hw(36), Y(37), 2 * hw(36), 1); g.r(cx - 0.5, 0, 1, 1);
     } },
-  { id: 'notredame', name: 'NOTRE-DAME', city: 'PARIS', country: 'France', themes: ['palace'], w: 60, h: 60,
-    draw(g) { g.r(4, 14, 16, 46); g.r(40, 14, 16, 46); g.r(18, 26, 24, 34); g.r(29, 2, 2, 26); g.L(); g.c(30, 34, 5); g.r(8, 22, 3, 8); g.r(49, 22, 3, 8); g.r(26, 48, 8, 12); } },
-  { id: 'bigben', name: 'BIG BEN', city: 'LONDON', country: 'UK', themes: ['street'], w: 22, h: 94,
-    draw(g) { g.r(5, 22, 12, 72); g.r(3, 26, 16, 15); g.p([3, 26, 19, 26, 11, 6]); g.r(10.5, 0, 1, 7); g.L(); g.c(11, 33, 5); for (let y = 48; y < 90; y += 8) g.r(8, y, 6, 3); } },
-  { id: 'battersea', name: 'BATTERSEA POWER STATION', city: 'LONDON', country: 'UK', themes: ['industrial'], w: 70, h: 72,
-    draw(g) { g.r(8, 34, 54, 38); for (const x of [6, 18, 48, 60]) g.r(x, 6, 5, 34); g.L(); for (let x = 14; x < 58; x += 7) g.r(x, 44, 3, 12); } },
-  { id: 'gherkin', name: 'THE GHERKIN', city: 'LONDON', country: 'UK', themes: ['avenue'], w: 24, h: 64,
-    draw(g) { g.e(12, 36, 11, 30); g.r(1, 40, 22, 24); g.L(); for (let y = 12; y < 60; y += 6) g.r(4, y, 16, 1); } },
-  { id: 'pisa', name: 'LEANING TOWER', city: 'PISA', country: 'Italy', themes: ['street'], w: 34, h: 72,
+  // Mont-Saint-Michel: the tidal island rock crowned by the abbey and its needle spire.
+  { id: 'montstmichel', name: 'MONT-SAINT-MICHEL', city: 'NORMANDY', country: 'France', themes: ['palace'], w: 64, h: 58,
     draw(g) {
-      g.p([5, 72, 21, 72, 28, 10, 12, 10]); g.p([13, 10, 25, 10, 26, 2, 14, 2]);
-      g.L(); for (let y = 18; y < 68; y += 9) { const s = (72 - y) * 0.11; g.r(7 + s, y, 15, 1); }
+      g.p([0, 58, 8, 48, 16, 42, 22, 34, 42, 34, 48, 42, 56, 48, 64, 58]);
+      g.r(16, 36, 32, 10); g.r(21, 24, 22, 14); g.r(26, 16, 12, 10); g.p([25, 17, 39, 17, 32, 11]);
+      g.p([30.5, 14, 33.5, 14, 32, 1]);
+      g.D(); for (let x = 18; x < 46; x += 4) g.r(x, 40, 2, 3); for (let x = 23; x < 42; x += 4) g.r(x, 28, 1, 4);
+      g.L(); g.r(31.5, 0, 1, 2); g.r(0, 56, 64, 1); for (const x of [10, 52]) g.r(x, 50, 2, 1);
+    } },
+  // Big Ben (the Elizabeth Tower) in its faded honey-coloured stone: panelled shaft, the clock
+  // stage with its big white dial, the belfry, and the steep iron spire with corner pinnacles.
+  { id: 'bigben', name: 'BIG BEN', city: 'LONDON', country: 'UK', themes: ['street'], w: 22, h: 96,
+    palette: { body: '#bfa382', shade: '#a08464', dark: '#6a5444', light: '#f6ecd4', rim: '#d8c2a2', outline: '#7e6650' },
+    draw(g) {
+      g.r(5, 46, 12, 50); g.r(4, 89, 14, 7);                                 // shaft and base
+      g.r(4, 30, 14, 16); g.r(3, 28, 2, 5); g.r(17, 28, 2, 5);               // clock stage + pinnacles
+      g.r(6, 22, 10, 8);                                                     // belfry
+      g.p([5, 23, 17, 23, 11, 5]); g.p([3, 29, 5, 29, 4, 20]); g.p([17, 29, 19, 29, 18, 20]);
+      g.r(10, 3, 2, 4); g.r(10.5, 0, 1, 4);                                  // lantern and finial
+      g.S(); g.p([11, 5, 17, 23, 11, 23]); g.r(14, 46, 3, 43); g.r(15, 30, 3, 16);
+      g.D();
+      for (const x of [8, 11, 14]) for (let y = 49; y < 87; y += 6) g.r(x, y, 1, 4);   // panels and windows
+      g.r(4, 46, 14, 1); g.r(4, 88, 14, 1); g.r(8, 24, 2, 5); g.r(12, 24, 2, 5);
+      g.c(11, 38, 5.6);
+      g.L(); g.c(11, 38, 4.4);
+      g.D(); g.r(10.5, 34.5, 1, 4); g.r(10.5, 37.5, 3, 1); g.r(10.5, 34, 1, 1);
+      g.L(); g.r(10.5, 0, 1, 1);
+    } },
+  // Zollverein Shaft XII: the double-legged steel winding tower with its two wheels on top,
+  // the coal-mine landmark of the Ruhr, with the engine halls at its feet.
+  { id: 'zollverein', name: 'ZOLLVEREIN SHAFT XII', city: 'ESSEN', country: 'Germany', themes: ['industrial'], w: 56, h: 80,
+    draw(g) {
+      g.r(14, 16, 3, 64); g.r(29, 16, 3, 64); g.r(13, 14, 20, 4);
+      for (const y of [34, 52]) g.r(14, y, 18, 2);
+      g.p([29, 18, 32, 18, 50, 80, 46, 80]); g.p([16, 34, 18, 34, 31, 52, 29, 52]);
+      g.c(19, 9, 6); g.c(28, 9, 6);
+      g.r(0, 62, 14, 18); g.r(32, 66, 16, 14); g.r(4, 56, 6, 7);
+      g.X(); g.c(19, 9, 4); g.c(28, 9, 4);
+      g.B(); g.r(18.5, 5, 1, 9); g.r(14, 8.5, 10, 1); g.r(27.5, 5, 1, 9); g.r(23, 8.5, 10, 1);
+      g.D(); g.p([17, 18, 18.5, 18, 29, 33, 27.5, 33]);
+      g.L(); for (let x = 2; x < 12; x += 3) g.r(x, 68, 2, 4); for (let x = 34; x < 46; x += 3) g.r(x, 71, 2, 3);
+    } },
+  // Taipei 101: eight flared, stacked sections like a bamboo stalk on a tapering base.
+  { id: 'taipei101', name: 'TAIPEI 101', city: 'TAIPEI', country: 'Taiwan', themes: ['avenue'], w: 30, h: 112,
+    draw(g) {
+      g.p([5, 112, 25, 112, 23, 78, 7, 78]);
+      for (let i = 0; i < 8; i++) { const yb = 78 - i * 8; g.p([9, yb, 21, yb, 24, yb - 8, 6, yb - 8]); }
+      g.r(10, 10, 10, 5); g.r(12, 6, 6, 5); g.r(14.5, 0, 1, 7);
+      g.S(); for (let i = 0; i < 8; i++) { const yb = 78 - i * 8; g.p([17, yb, 21, yb, 24, yb - 8, 18, yb - 8]); }
+      g.D(); for (let i = 0; i < 8; i++) g.r(8, 78 - i * 8 - 1, 14, 1);
+      g.L(); g.c(15, 82, 2); for (let i = 0; i < 8; i++) for (let x = 10; x < 20; x += 3) g.r(x, 78 - i * 8 - 5, 1, 2);
+    } },
+  // Leaning Tower of Pisa: a white marble cylinder of eight storeys (blind arcade, six open
+  // galleries, the narrower bell chamber), tilted, with cornices between the storeys.
+  { id: 'pisa', name: 'LEANING TOWER', city: 'PISA', country: 'Italy', themes: ['street'], w: 34, h: 68,
+    draw(g) {
+      const a = 5.5 * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a), cx = 12, by = 67;
+      const P = (u, h) => [cx + u * cs + h * sn, by - h * cs + u * sn];
+      const box = (u0, h0, u1, h1) => g.p([...P(u0, h0), ...P(u1, h0), ...P(u1, h1), ...P(u0, h1)]);
+      box(-8.5, 0, 8.5, 2); box(-7.5, 2, 7.5, 52); box(-5.5, 52, 5.5, 61); box(-6, 61, 6, 62.2);
+      g.S(); box(4.5, 2, 7.5, 52); box(3, 52, 5.5, 61);                        // the round side in shade
+      g.S(); for (let u = -6; u < 6; u += 3) box(u, 3.5, u + 1.6, 10);          // blind arcade
+      g.D();
+      for (let i = 0; i < 6; i++) { const h = 12 + i * 6.7; for (let u = -6.3; u < 6.5; u += 2.6) box(u, h + 1.6, u + 1.3, h + 5.4); }
+      for (let u = -4.2; u < 4.5; u += 2.8) box(u, 53.6, u + 1.4, 59);
+      g.L();
+      box(-8, 11.4, 8, 12.4); for (let i = 1; i <= 6; i++) box(-8, 11.6 + i * 6.7, 8, 12.4 + i * 6.7);
+      box(-6, 60, 6, 61);
     } },
   { id: 'colosseum', name: 'COLOSSEUM', city: 'ROME', country: 'Italy', themes: ['sunset', 'street'], w: 84, h: 40,
     draw(g) {
@@ -82,8 +155,6 @@ LW.LANDMARKS = [
     } },
   { id: 'alhambra', name: 'ALHAMBRA', city: 'GRANADA', country: 'Spain', themes: ['palace'], w: 70, h: 40,
     draw(g) { g.r(2, 16, 66, 24); g.r(8, 6, 12, 12); g.r(46, 2, 14, 16); g.r(26, 10, 10, 8); g.L(); for (let x = 6; x < 64; x += 7) g.r(x, 22, 3, 5); } },
-  { id: 'brandenburg', name: 'BRANDENBURG GATE', city: 'BERLIN', country: 'Germany', themes: ['street'], w: 58, h: 42,
-    draw(g) { g.r(2, 14, 54, 28); g.r(0, 9, 58, 7); g.r(24, 2, 10, 8); g.X(); for (let i = 0; i < 5; i++) g.r(7 + i * 10, 20, 5, 22); } },
   { id: 'fernsehturm', name: 'TV TOWER', city: 'BERLIN', country: 'Germany', themes: ['industrial', 'avenue'], w: 24, h: 104,
     draw(g) { g.p([6, 104, 18, 104, 13, 52, 11, 52]); g.r(11, 20, 2, 34); g.c(12, 34, 7); g.r(11.5, 0, 1, 22); g.L(); g.r(6, 34, 12, 1); g.r(8, 31, 2, 1); } },
   { id: 'neuschwanstein', name: 'NEUSCHWANSTEIN', city: 'BAVARIA', country: 'Germany', themes: ['palace'], w: 60, h: 56,
@@ -94,8 +165,6 @@ LW.LANDMARKS = [
     } },
   { id: 'belem', name: 'BELEM TOWER', city: 'LISBON', country: 'Portugal', themes: ['street'], w: 32, h: 62,
     draw(g) { g.r(2, 38, 28, 24); g.r(8, 12, 16, 28); for (let x = 8; x < 24; x += 4) g.r(x, 9, 2, 3); g.d(3, 38, 2, 4); g.d(29, 38, 2, 4); g.L(); g.r(13, 18, 6, 6); g.r(10, 30, 3, 4); g.r(19, 30, 3, 4); g.r(14, 46, 4, 8); } },
-  { id: 'spire', name: 'THE SPIRE', city: 'DUBLIN', country: 'Ireland', themes: ['street', 'avenue'], w: 10, h: 104,
-    draw(g) { g.p([3, 104, 7, 104, 5.5, 0, 4.5, 0]); g.L(); g.r(4.6, 2, 0.8, 8); } },
   { id: 'cashel', name: 'ROCK OF CASHEL', city: 'TIPPERARY', country: 'Ireland', themes: ['country'], w: 70, h: 52,
     draw(g) { g.p([0, 52, 12, 34, 58, 34, 70, 52]); g.r(14, 18, 30, 18); g.r(44, 8, 8, 28); g.r(20, 12, 8, 8); for (let x = 14; x < 44; x += 4) g.r(x, 15, 2, 3); g.L(); g.r(47, 14, 2, 4); g.r(24, 24, 3, 6); } },
   { id: 'zagreb', name: 'ZAGREB CATHEDRAL', city: 'ZAGREB', country: 'Croatia', themes: ['street', 'sunset'], w: 38, h: 92,
@@ -104,6 +173,51 @@ LW.LANDMARKS = [
     draw(g) { g.p([0, 86, 0, 72, 6, 72, 6, 58, 12, 58, 12, 42, 18, 42, 20, 12, 23, 0, 26, 12, 28, 42, 34, 42, 34, 58, 40, 58, 40, 72, 46, 72, 46, 86]); g.L(); g.r(22, 24, 2, 3); for (let y = 46; y < 84; y += 8) g.r(21, y, 4, 4); } },
   { id: 'kinderdijk', name: 'KINDERDIJK WINDMILL', city: 'NETHERLANDS', country: 'Netherlands', themes: ['country'], w: 40, h: 56,
     draw(g) { g.p([12, 56, 28, 56, 24, 22, 16, 22]); g.d(20, 22, 4, 4); g.p([20, 20, 4, 4, 6, 2]); g.p([20, 20, 36, 4, 38, 6]); g.p([20, 20, 4, 36, 2, 34]); g.p([20, 20, 36, 36, 38, 34]); g.L(); g.r(18, 44, 4, 12); } },
+  // Tyn Church over Old Town Square: twin Gothic towers, each a cluster of black spires with
+  // gilded tips, the church roof between them and the arcaded houses in front.
+  { id: 'tyn', name: 'TYN CHURCH', city: 'PRAGUE', country: 'Czechia', themes: ['street', 'sunset'], w: 46, h: 92,
+    draw(g) {
+      for (const cx of [11, 35]) {
+        g.r(cx - 5, 36, 10, 56); g.p([cx - 4, 38, cx + 4, 38, cx, 6]);
+        for (const dx of [-5, 5]) g.p([cx + dx - 1.5, 40, cx + dx + 1.5, 40, cx + dx, 22]);
+        for (const dx of [-2.5, 2.5]) g.p([cx + dx - 1.2, 36, cx + dx + 1.2, 36, cx + dx, 18]);
+      }
+      g.r(16, 50, 14, 42); g.p([16, 52, 30, 52, 23, 40]);
+      g.r(0, 74, 46, 18);
+      g.S(); for (const cx of [11, 35]) { g.p([cx, 6, cx + 4, 38, cx, 38]); g.r(cx + 2, 40, 3, 34); }
+      g.D(); for (const cx of [11, 35]) for (let y = 44; y < 70; y += 9) g.r(cx - 1, y, 2, 5);
+      g.r(21, 56, 4, 12); for (let x = 3; x < 44; x += 6) g.p([x, 92, x, 84, x + 2, 82, x + 4, 84, x + 4, 92]);
+      g.L(); for (const x of [6, 11, 16, 30, 35, 40]) g.r(x - 0.5, x === 11 || x === 35 ? 5 : 21, 1, 1);
+      for (const x of [8.5, 13.5, 32.5, 37.5]) g.r(x - 0.5, 17, 1, 1);
+      for (let x = 2; x < 44; x += 6) g.r(x, 78, 3, 2);
+    } },
+  // Amsterdam canal houses: a row of narrow brick houses with step, bell and neck gables and
+  // hoist beams, in full colour, standing in the street level's own row of houses.
+  { id: 'amsterdam', name: 'CANAL HOUSES', city: 'AMSTERDAM', country: 'Netherlands', themes: ['street'], w: 107, h: 101,
+    front: true, flat: true, palette: { outline: '#1a1423' },
+    draw(g0) {
+      // drawn on a 76x72 grid and scaled up to stand as tall as the street's own houses
+      const k = 1.4, g = { F: g0.F, r: (a, b, w, h) => g0.r(a * k, b * k, w * k, h * k), p: pts => g0.p(pts.map(v => v * k)) };
+      const H = 72, cream = '#f4ead6', ink = '#1a1423';
+      const houses = [[0, 12, 56, '#8a4632', 'step'], [12, 12, 63, '#3a3036', 'bell'], [24, 13, 52, '#e2d2b4', 'neck'],
+        [37, 12, 67, '#a0583e', 'step'], [49, 13, 59, '#4e6458', 'bell'], [62, 14, 54, '#7a3a30', 'spout']];
+      for (const [x, w, h, col, type] of houses) {
+        const bt = H - h + 10, mid = x + w / 2;
+        g.F(col); g.r(x, bt, w, h - 10);
+        if (type === 'step') for (let k = 0; k < 3; k++) g.r(x + k * 2, bt - 3 * (k + 1), w - k * 4, 3);
+        if (type === 'bell') g.p([x + 1, bt, x + 1, bt - 3, x + 3, bt - 5, x + 3, bt - 8, mid, bt - 10, x + w - 3, bt - 8, x + w - 3, bt - 5, x + w - 1, bt - 3, x + w - 1, bt]);
+        if (type === 'neck') { g.r(x + 3, bt - 9, w - 6, 9); g.p([x, bt, x + 3, bt - 4, x + 3, bt]); g.p([x + w, bt, x + w - 3, bt - 4, x + w - 3, bt]); g.p([x + 2, bt - 9, mid, bt - 12, x + w - 2, bt - 9]); }
+        if (type === 'spout') g.p([x, bt, mid, bt - 10, x + w, bt]);
+        const light = col === '#e2d2b4', frame = light ? '#6a5648' : cream;
+        g.F(frame); g.r(x, bt, w, 1); g.r(mid - 1, bt - 6, 2, 3);
+        g.F(ink); g.r(mid - 0.5, bt - 9, 1, 2); g.r(x, bt, 1, h - 10);
+        for (let y = bt + 3; y + 5 < H - 10; y += 8) for (const wx of [x + 2, x + w - 5]) {
+          g.F(frame); g.r(wx, y, 3, 5); g.F('#5a7aa0'); g.r(wx + 1, y + 1, 1, 3);
+        }
+        g.F(ink); g.r(mid - 2, H - 9, 4, 9); g.F('#2e5a44'); g.r(mid - 1, H - 8, 2, 8);
+        g.F(cream); g.r(mid - 3, H - 1, 6, 1);
+      }
+    } },
   { id: 'stonehenge', name: 'STONEHENGE', city: 'WILTSHIRE', country: 'UK', themes: ['country'], w: 56, h: 22,
     draw(g) { for (const x of [2, 14, 30, 42]) g.r(x, 6, 8, 16); g.r(0, 2, 24, 5); g.r(28, 2, 24, 5); g.r(52, 10, 4, 12); } },
   { id: 'atomium', name: 'ATOMIUM', city: 'BRUSSELS', country: 'Belgium', themes: ['industrial'], w: 52, h: 74,
@@ -114,8 +228,20 @@ LW.LANDMARKS = [
     } },
   { id: 'palacecult', name: 'PALACE OF CULTURE', city: 'WARSAW', country: 'Poland', themes: ['industrial'], w: 56, h: 94,
     draw(g) { g.r(2, 70, 52, 24); g.r(10, 52, 36, 20); g.r(16, 34, 24, 20); g.r(20, 20, 16, 16); g.p([22, 20, 34, 20, 28, 6]); g.r(27.5, 0, 1, 8); g.L(); for (let y = 56; y < 90; y += 6) for (let x = 14; x < 44; x += 5) g.r(x, y, 2, 2); } },
-  { id: 'trellick', name: 'TRELLICK TOWER', city: 'LONDON', country: 'UK', themes: ['industrial'], w: 34, h: 84,
-    draw(g) { g.r(2, 8, 18, 76); g.r(26, 0, 6, 84); for (let y = 10; y < 80; y += 9) g.r(18, y, 10, 2); g.r(24, 0, 10, 8); g.L(); for (let y = 14; y < 82; y += 4) g.r(4, y, 14, 1); } },
+  // The great cranes of the Gdańsk Shipyard, birthplace of Solidarity.
+  { id: 'gdanskcranes', name: 'SHIPYARD CRANES', city: 'GDANSK', country: 'Poland', themes: ['industrial'], w: 80, h: 70,
+    draw(g) {
+      const crane = (x, dir, ang) => {
+        g.p([x - 7, 70, x - 4, 70, x, 50, x - 2, 50]); g.p([x + 4, 70, x + 7, 70, x + 2, 50, x, 50]); g.r(x - 6, 54, 12, 2);
+        g.r(x - 1.5, 30, 3, 22); g.r(x - 4, 23, 8, 8); g.r(x - 0.5, 16, 1, 8);
+        const len = 24, ex = x + dir * Math.cos(ang) * len, ey = 26 - Math.sin(ang) * len;
+        g.p([x, 25, ex, ey - 1, ex, ey + 1, x, 28]); g.p([x - 0.5, 16, ex, ey - 1, ex, ey, x + 0.5, 17]);
+        g.r(x - dir * 8 - 2, 25, 6, 4);
+        g.D(); g.r(x - 3, 25, 2, 2); g.r(x - 0.5, 34, 1, 16); g.L(); g.r(x + 1, 25, 2, 2); g.B();
+        g.r(ex - 0.5, ey, 1, 10);
+      };
+      crane(14, 1, 0.5); crane(40, 1, 0.2); crane(66, -1, 0.65);
+    } },
   { id: 'stbasils', name: "ST BASIL'S CATHEDRAL", city: 'MOSCOW', country: 'Russia', themes: ['palace'], w: 60, h: 60,
     draw(g) { g.r(4, 36, 52, 24); g.r(26, 6, 8, 32); g.p([26, 8, 34, 8, 30, 0]); for (const [x, y] of [[10, 30], [20, 22], [40, 22], [50, 30]]) { g.r(x - 3, y, 6, 14); g.e(x, y, 5, 6); g.r(x - 0.5, y - 9, 1, 4); } g.L(); for (let x = 8; x < 52; x += 6) g.r(x, 44, 2, 5); } },
   { id: 'hagiasophia', name: 'HAGIA SOPHIA', city: 'ISTANBUL', country: 'Turkey', themes: ['palace', 'train'], w: 70, h: 56,
@@ -169,10 +295,27 @@ LW.LANDMARKS = [
   { id: 'pyramids', name: 'PYRAMIDS OF GIZA', city: 'CAIRO', country: 'Egypt', themes: ['train', 'sunset'], w: 110, h: 48,
     draw(g) { g.p([0, 48, 32, 10, 64, 48]); g.p([42, 48, 76, 4, 110, 48]); g.L(); g.p([32, 10, 64, 48, 58, 48]); g.p([76, 4, 110, 48, 104, 48]); } },
   // ---------------------------------------------------------------- the Americas
-  { id: 'empire', name: 'EMPIRE STATE BUILDING', city: 'NEW YORK', country: 'USA', themes: ['avenue'], w: 32, h: 104,
-    draw(g) { g.r(2, 62, 28, 42); g.r(5, 42, 22, 22); g.r(9, 30, 14, 14); g.r(12, 20, 8, 12); g.r(14, 10, 4, 12); g.r(15.5, 0, 1, 12); g.L(); for (let y = 46; y < 100; y += 5) for (let x = 7; x < 26; x += 4) g.r(x, y, 2, 2); } },
-  { id: 'chrysler', name: 'CHRYSLER BUILDING', city: 'NEW YORK', country: 'USA', themes: ['avenue'], w: 26, h: 100,
-    draw(g) { g.r(3, 40, 20, 60); for (let i = 0; i < 5; i++) g.d(13, 40 - i * 5, 9 - i * 1.6, 6); g.r(12.5, 0, 1, 18); g.L(); for (let i = 0; i < 5; i++) g.r(10 - i * -0.6, 36 - i * 5, 6 - i, 1); for (let y = 46; y < 96; y += 4) g.r(6, y, 14, 1); } },
+  // Willis Tower: black bundled tubes stepping back, with its two white-tipped antennas.
+  { id: 'willis', name: 'WILLIS TOWER', city: 'CHICAGO', country: 'USA', themes: ['avenue'], w: 30, h: 114,
+    draw(g) {
+      g.r(3, 64, 24, 50); g.r(3, 40, 9, 24); g.r(11, 24, 10, 40); g.r(19, 50, 8, 14);
+      g.r(12.5, 0, 1, 24); g.r(18.5, 4, 1, 20);
+      g.S(); g.r(19, 24, 2, 40); g.r(23, 50, 4, 64);
+      g.D(); for (const y of [42, 66, 92]) g.r(3, y, 24, 2); for (let x = 5; x < 26; x += 3) g.r(x, 68, 1, 22);
+      g.L(); for (let y = 28; y < 110; y += 7) for (let x = 13; x < 19; x += 3) if ((x + y) % 2) g.r(x, y, 1, 2);
+      g.r(12.5, 0, 1, 1); g.r(18.5, 4, 1, 1);
+    } },
+  // Space Needle: three pairs of legs pinched at the waist, the flying-saucer top and spire.
+  { id: 'spaceneedle', name: 'SPACE NEEDLE', city: 'SEATTLE', country: 'USA', themes: ['avenue'], w: 34, h: 104,
+    draw(g) {
+      g.p([5, 104, 9, 104, 16.5, 54, 15, 54]); g.p([25, 104, 29, 104, 19, 54, 17.5, 54]);
+      g.r(14, 52, 6, 3); g.r(13, 84, 8, 2); g.r(16, 28, 2, 76);
+      g.p([15, 54, 19, 54, 24, 30, 10, 30]);
+      g.e(17, 27, 15, 3.4); g.p([5, 25, 29, 25, 23, 19, 11, 19]); g.r(13, 15, 8, 4); g.r(16.5, 0, 1, 16);
+      g.S(); g.p([17, 54, 19, 54, 24, 30, 17, 30]); g.p([17, 19, 23, 19, 29, 25, 17, 25]);
+      g.D(); g.r(16.5, 56, 1, 28); g.r(16.5, 86, 1, 18); g.r(4, 28, 26, 1);
+      g.L(); for (let x = 5; x < 30; x += 3) g.r(x, 26, 1, 1); g.r(16.5, 0, 1, 1);
+    } },
   { id: 'liberty', name: 'STATUE OF LIBERTY', city: 'NEW YORK', country: 'USA', themes: ['sunset'], w: 30, h: 92,
     draw(g) { g.p([4, 92, 26, 92, 22, 64, 8, 64]); g.p([9, 64, 21, 64, 18, 26, 12, 26]); g.c(15, 22, 4); g.p([11, 19, 15, 13, 19, 19]); g.p([18, 30, 22, 8, 24, 8, 21, 32]); g.L(); g.c(23, 5, 2.5); g.r(10, 72, 10, 2); } },
   { id: 'goldengate', name: 'GOLDEN GATE BRIDGE', city: 'SAN FRANCISCO', country: 'USA', themes: ['train', 'sunset'], w: 130, h: 64,

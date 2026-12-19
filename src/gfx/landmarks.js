@@ -28,16 +28,21 @@
     // A landmark can bring its own palette (e.g. Genex's concrete) to stand out; otherwise
     // it is a silhouette in the level's colours. S = shade, D = dark windows.
     const st = Object.assign({}, STYLE[theme] || STYLE.street, lm.palette || {});
+    // every landmark gets darker tones of its body for detail (shade = recesses, dark = openings)
+    if (!st.shade) st.shade = mix(st.body, '#000000', 0.16);
+    if (!st.dark) st.dark = mix(st.body, '#000000', 0.34);
+    if (!st.rim) st.rim = mix(st.body, st.light, 0.22);
     const c = LW.makeCanvas(lm.w, lm.h), x = c.getContext('2d');
-    let mode = 'B';
+    let mode = 'B', own = null;
     const COL = { B: 'body', L: 'light', S: 'shade', D: 'dark' };
     const set = () => {
       x.globalCompositeOperation = mode === 'X' ? 'destination-out' : 'source-over';
-      x.fillStyle = st[COL[mode]] || st.body;
+      x.fillStyle = mode === 'F' ? own : (st[COL[mode]] || st.body);
     };
     const path = (fn) => { set(); x.beginPath(); fn(); x.closePath(); x.fill(); };
     const g = {
       B() { mode = 'B'; }, L() { mode = 'L'; }, X() { mode = 'X'; }, S() { mode = 'S'; }, D() { mode = 'D'; },
+      F(col) { mode = 'F'; own = col; },                 // a fixed colour (for full-colour landmarks)
       r(a, b, w, h) { set(); x.fillRect(a, b, w, h); },
       p(pts) { path(() => { x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); }); },
       c(cx, cy, r) { path(() => x.arc(cx, cy, r, 0, Math.PI * 2)); },
@@ -49,6 +54,19 @@
     // crisp pixels: snap every edge pixel to fully on or off
     const img = x.getImageData(0, 0, lm.w, lm.h), d = img.data;
     for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0;
+    if (!lm.flat) {
+      // light from the left: a lit rim on left edges and shade on right edges of the body
+      const W = lm.w, [br, bg, bb] = LW.hexToRgb(st.body), rim = LW.hexToRgb(st.rim), sh = LW.hexToRgb(st.shade);
+      const isBody = i => d[i * 4 + 3] === 255 && Math.abs(d[i * 4] - br) + Math.abs(d[i * 4 + 1] - bg) + Math.abs(d[i * 4 + 2] - bb) < 12;
+      const empty = i => d[i * 4 + 3] === 0;
+      const put = [];
+      for (let yy = 0; yy < lm.h; yy++) for (let xx = 0; xx < W; xx++) {
+        const i = yy * W + xx; if (!isBody(i)) continue;
+        if (xx === 0 || empty(i - 1)) put.push([i, rim]);
+        else if (xx === W - 1 || empty(i + 1) || (xx < W - 2 && empty(i + 2))) put.push([i, sh]);
+      }
+      for (const [i, col] of put) { d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; }
+    }
     if (st.outline) {
       // a 1px dark outline so a featured landmark separates from busy backgrounds
       const [orr, og, ob] = LW.hexToRgb(st.outline), W = lm.w, Hh = lm.h, solid = i => d[i * 4 + 3] === 255;
@@ -61,6 +79,11 @@
     }
     x.putImageData(img, 0, 0);
     return (cache[key] = c);
+  }
+
+  function mix(a, b, t) {
+    const A = LW.hexToRgb(a), B = LW.hexToRgb(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
   }
 
   // ---------------------------------------------------------------- choosing
@@ -108,12 +131,24 @@
     pending = [];
   }
 
-  function draw(ctx, placed, cam, theme, t) {
-    pending = [];
+  // front: the mid layer ({p, y}) when drawing landmarks that stand in its row of houses
+  // (lm.front), otherwise the normal pass behind it. A front landmark keeps its x meaning: it
+  // is centred on screen at the same camera position a back landmark would be.
+  function draw(ctx, placed, cam, theme, t, front) {
+    if (!front) pending = [];
     if (!placed || !placed.length) return;
     const st = STYLE[theme] || STYLE.street;
     const p = theme === 'palace' ? 0.2 : PARALLAX;
     for (const { lm, x } of placed) {
+      if (!!lm.front !== !!front) continue;
+      if (front) {
+        const half = LW.VIEW_W / 2, sx = Math.round(half + (x - half) * front.p / p - cam * front.p);
+        if (sx + lm.w < -60 || sx - lm.w > LW.VIEW_W + 60) continue;
+        const base = 180 + front.y, top = base - lm.h;
+        ctx.drawImage(sprite(lm, theme), sx - Math.round(lm.w / 2), top);
+        label(ctx, lm, sx, Math.max(LW.HUD_H + 3, top - 19), st.label);
+        continue;
+      }
       const sx = Math.round(x - cam * p);
       if (sx + lm.w < -60 || sx - lm.w > LW.VIEW_W + 60) continue;
       const img = sprite(lm, theme);

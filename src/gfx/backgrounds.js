@@ -447,6 +447,7 @@
     bg.layers.forEach((L, i) => {
       drawLayer(ctx, L, cam, t);
       if (i === 0 && opts && opts.landmarks && LW.Landmarks) LW.Landmarks.draw(ctx, opts.landmarks, cam, theme, t);
+      if (i === 1 && opts && opts.landmarks && LW.Landmarks) LW.Landmarks.draw(ctx, opts.landmarks, cam, theme, t, L);
       if (i === (bg.midAfter || 0) && bg.liveMid) bg.liveMid(ctx, cam, t);
     });
     if (!bg.liveBehind) bg.live(ctx, cam, t);
