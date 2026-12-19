@@ -241,7 +241,8 @@
         if (s.title) F.wrap(s.title, MW).forEach((l, i) => F.draw(ctx, l, 8, 8 + i * 10, { color: P.g, outline: P.k }));
         drawMap(ctx, 8, 32, adv.countries.hunter, adv.countries.chloe, p, t);
         if (s.sub) F.draw(ctx, s.sub, 8 + MW / 2, 126, { color: LW.CHROME.ink, align: 'center' });
-        drawPhone(ctx, LW.VIEW_W - 122, 8, 116, 158, msgs, typing, t);
+        // starts below the SKIP button so the button never sits on the phone
+        drawPhone(ctx, LW.VIEW_W - 122, 20, 116, 146, msgs, typing, t);
       } else {
         const C = LW.VIEW_W / 2;
         LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - 126, 170, { rim: 'rgba(255,230,200,0.7)' });

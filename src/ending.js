@@ -164,6 +164,8 @@
     F.draw(ctx, l2, LW.VIEW_W / 2, 26, { color: P.g, scale: 2, align: 'center', outline: P.k });
     const y = 50;
     const ox = Math.round((LW.VIEW_W - 320) / 2);
+    // the stats get their own panel so the café sign behind never shows through the numbers
+    LW.roundBox(ctx, ox + 32, y - 5, 256, 37, LW.CHROME.panel, P.i);
     F.draw(ctx, 'SCORE', ox + 40, y, { color: P.i }); F.draw(ctx, String(s.score), ox + 128, y, { color: P.w, align: 'right' });
     F.draw(ctx, 'KM', ox + 40, y + 11, { color: P.i }); F.draw(ctx, LW.Story.fmt(s.km), ox + 128, y + 11, { color: P.w, align: 'right' });
     F.draw(ctx, 'CATS', ox + 40, y + 22, { color: P.i }); F.draw(ctx, s.cats + ' / ' + s.catsTotal, ox + 128, y + 22, { color: P.p, align: 'right' });
