@@ -258,8 +258,34 @@ LW.LANDMARKS = [
   // ---------------------------------------------------------------- Asia
   { id: 'fuji', name: 'MOUNT FUJI', city: 'JAPAN', country: 'Japan', themes: ['country', 'train'], w: 110, h: 52,
     draw(g) { g.p([0, 52, 44, 4, 66, 4, 110, 52]); g.L(); g.p([40, 10, 44, 4, 66, 4, 70, 10, 64, 16, 58, 11, 52, 17, 46, 12]); } },
-  { id: 'tokyotower', name: 'TOKYO TOWER', city: 'TOKYO', country: 'Japan', themes: ['avenue'], w: 40, h: 92,
-    draw(g) { g.p([2, 92, 17, 20, 23, 20, 38, 92, 30, 92, 20, 60, 10, 92]); g.r(8, 52, 24, 5); g.r(14, 30, 12, 4); g.r(19, 0, 2, 22); g.X(); g.e(20, 92, 7, 14); g.L(); for (let y = 60; y < 90; y += 8) g.r(10 + (y - 60) * -0.1, y, 2, 1); g.r(9, 54, 22, 1); } },
+  // Tokyo Tower, lit orange at night (proportions from a photo): straight legs splaying to a
+  // base ~36% of the height, the two-storey main deck just above halfway, the lattice
+  // narrowing to the small top deck, then the long antenna. The lattice is see-through.
+  { id: 'tokyotower', name: 'TOKYO TOWER', city: 'TOKYO', country: 'Japan', themes: ['avenue'], w: 40, h: 104,
+    palette: { body: '#e8823a', light: '#ffe6a8', rim: '#ffb060', shade: '#b85a2e', dark: '#6a2e2a' },
+    draw(g) {
+      const cx = 20;
+      // lower legs: base half-width 18.5 at the ground, 5.5 under the main deck
+      g.p([cx - 18.5, 104, cx - 5.5, 62, cx + 5.5, 62, cx + 18.5, 104]);
+      g.p([cx - 4.6, 55, cx - 2.2, 22, cx + 2.2, 22, cx + 4.6, 55]);   // upper lattice
+      g.r(cx - 6.5, 54, 13, 9);                                          // main deck
+      g.r(cx - 2.7, 18, 5.4, 4);                                         // top deck
+      g.r(cx - 1, 7, 2, 12); g.r(cx - 0.5, 0, 1, 8);                     // antenna
+      // see-through: the arch between the legs and the lattice openings
+      g.X(); g.e(cx, 104, 11.5, 13);
+      g.p([cx - 6, 88, cx + 6, 88, cx + 0.8, 66, cx - 0.8, 66]);
+      for (let y = 66; y < 102; y += 4) {
+        const hw = 5.5 + (y - 62) * 13 / 42;
+        for (const sgn of [-1, 1]) { const x0 = cx + sgn * (hw - 2.6); g.p([x0 - 0.9, y + 2, x0, y + 0.4, x0 + 0.9, y + 2, x0, y + 3.6]); }
+      }
+      for (let y = 25; y < 52; y += 4) { const hw = 2.2 + (y - 22) * 2.4 / 33; g.r(cx - hw + 1, y + 1, Math.max(0, 2 * hw - 2), 2); }
+      // the glow: white-hot upper lattice bands, lit deck windows
+      g.L();
+      for (let y = 24; y < 54; y += 4) { const hw = 2.2 + (y - 22) * 2.4 / 33; g.r(cx - hw, y, 2 * hw, 1); }
+      g.r(cx - 6, 56, 12, 1); g.r(cx - 6, 59, 12, 2); g.r(cx - 2.2, 19, 4.4, 1); g.r(cx - 0.5, 9, 1, 8);
+      for (const y of [66, 78, 90]) { const hw = 5.5 + (y - 62) * 13 / 42; g.r(cx - hw, y, 3, 1); g.r(cx + hw - 3, y, 3, 1); }
+      g.D(); g.r(cx - 6.5, 54, 13, 1); g.r(cx - 6.5, 62, 13, 1);
+    } },
   { id: 'lotte', name: 'LOTTE WORLD TOWER', city: 'SEOUL', country: 'South Korea', themes: ['avenue'], w: 26, h: 112,
     draw(g) { g.p([2, 112, 24, 112, 18, 24, 14, 0, 12, 0, 8, 24]); g.L(); for (let y = 30; y < 108; y += 6) { const s = (112 - y) * 0.08; g.r(5 + s * 0.4, y, 16 - s * 0.8, 1); } } },
   { id: 'tajmahal', name: 'TAJ MAHAL', city: 'AGRA', country: 'India', themes: ['train', 'sunset'], w: 84, h: 62,
