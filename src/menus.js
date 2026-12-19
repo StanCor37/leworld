@@ -83,12 +83,17 @@
     panel(ctx, C - 90, 49, 180, 4 + n * ROW + 3);
     const note = menu.draw(ctx, C - 87, 52, 174, t);
     const ny = 49 + 4 + n * ROW + 8;
-    if (note) noteLines(ctx, F.wrap(note, 250), ny, LW.CHROME.select);
-    if (info.error) F.wrap(info.error, 230).forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, 138 + i * 9, { color: P.p, align: 'center', outline: P.k }));
-    noteLines(ctx, ['PROGRESS IS SAVED ON THIS BROWSER AND DEVICE'], VH - 11, LW.CHROME.soft);
-    // Zoe and Chloe stand in front of the note strips
-    LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - 114, 168, { rim: 'rgba(255,230,200,0.7)' });
-    LW.Sprites.draw(ctx, 'chloe_wave', Math.floor(t * 3), C + 114, 168, { flip: true, rim: 'rgba(255,230,200,0.7)' });
+    // one line as wide as the room between Zoe and Chloe allows (270 on the narrowest screen)
+    const noteL = note ? F.wrap(note, LW.VIEW_W - 50) : [], errL = info.error ? F.wrap(info.error, 230) : [];
+    const SAVE = 'PROGRESS IS SAVED ON THIS BROWSER AND DEVICE';
+    if (noteL.length) noteLines(ctx, noteL, ny, LW.CHROME.select);
+    errL.forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, 138 + i * 9, { color: P.p, align: 'center', outline: P.k }));
+    noteLines(ctx, [SAVE], VH - 11, LW.CHROME.soft);
+    // Zoe and Chloe stand just outside the widest message, never on top of it
+    const half = Math.max(...[SAVE, ...noteL, ...errL].map(l => F.width(l))) / 2 + 4;
+    const off = Math.min(C - 10, Math.max(114, Math.ceil(half) + 11));
+    LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - off, 168, { rim: 'rgba(255,230,200,0.7)' });
+    LW.Sprites.draw(ctx, 'chloe_wave', Math.floor(t * 3), C + off, 168, { flip: true, rim: 'rgba(255,230,200,0.7)' });
   }
 
   // ---------------------------------------------------------------- controls

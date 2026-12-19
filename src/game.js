@@ -9,9 +9,9 @@
   I.attachPointer(canvas);
   LW.Touch.attach(canvas);
 
-  // Every game pixel covers the same whole number of screen (device) pixels, so nothing shimmers:
-  // the largest such size that fits, with the lavender page around it. Very small screens, where
-  // that would waste too much room, fall back to the exact fit (still nearest-neighbour).
+  // Fill the window. Only at small sizes (under 4 screen pixels per game pixel), where an uneven
+  // pixel is easy to see, snap to a whole number of screen pixels so nothing shimmers; at larger
+  // sizes a one-pixel difference is invisible and filling the screen matters more.
   // The height is always 180 game pixels; the width adapts to the screen's shape (16:9 up to
   // about 20:9) so wide phones fill the screen instead of showing side bars.
   function fit() {
@@ -21,7 +21,7 @@
       if (w !== canvas.width) { LW.VIEW_W = w; canvas.width = w; ctx.imageSmoothingEnabled = false; }
     }
     const k = Math.min(innerWidth / LW.VIEW_W, innerHeight / VH);
-    const d = devicePixelRatio || 1, s = k * d >= 2 ? Math.floor(k * d) / d : k;
+    const d = devicePixelRatio || 1, s = k * d >= 2 && k * d < 4 ? Math.floor(k * d) / d : k;
     canvas.style.width = (LW.VIEW_W * s) + 'px';
     canvas.style.height = (VH * s) + 'px';
   }
@@ -202,7 +202,7 @@
         const d = LW.Save.load();
         if (!d) return '';
         const lvl = LW.LEVELS[d.current.level];
-        return 'LEVEL ' + (lvl.order + 1) + ' - ' + d.score + ' PTS - ' + d.countries.hunter.name + ' TO ' + d.countries.chloe.name;
+        return 'LEVEL ' + (lvl.order + 1) + ', ' + d.score + ' PTS, ' + d.countries.hunter.name + ' TO ' + d.countries.chloe.name;
       }
     },
     {
