@@ -14,10 +14,10 @@
     // Out of Office shows landmarks in their real colours (lm.colors), paled toward the sky
     street: { body: '#6f93c4', light: '#e6f3ff', horizon: 58, label: '#fff8e7', real: { to: '#dceeff', t: 0.25 } },
     avenue: { body: '#6a4690', light: '#ffd56b', base: 138, label: '#ffd0e4' },
-    country: { body: '#5a6eb2', light: '#f4f6ff', base: 134, label: '#fff8e7' },
+    country: { body: '#5a6eb2', light: '#f4f6ff', base: 134, label: '#fff8e7', veil: { to: '#dcefff', t: 0.25 } },
     industrial: { body: '#5c3c44', light: '#ffb060', base: 138, label: '#ffd2a8' },
     train: { body: '#52307a', light: '#e0c0ff', horizon: 84, label: '#f0d0ff' },
-    sunset: { body: '#8a3a6a', light: '#ffd56b', base: 142, label: '#ffe0b0' },
+    sunset: { body: '#8a3a6a', light: '#ffd56b', base: 142, label: '#ffe0b0', veil: { to: '#f4a8a8', t: 0.35 } },
     palace: { body: '#3a1c30', light: '#ffd23f', base: 66, label: '#ffe9a8' }
   };
 
@@ -40,10 +40,12 @@
     if (!st.rim) st.rim = mix(st.body, st.light, 0.22);
     const c = LW.makeCanvas(lm.w, lm.h), x = c.getContext('2d');
     let mode = 'B', own = null;
+    const veil = st.real || st.veil || { to: st.body, t: 0.45 };
     const COL = { B: 'body', L: 'light', S: 'shade', D: 'dark' };
     const set = () => {
       x.globalCompositeOperation = mode === 'X' ? 'destination-out' : 'source-over';
-      x.fillStyle = mode === 'F' ? own : (st[COL[mode]] || st.body);
+      // painted landmarks (lm.paint) use real colours, paled toward the level's sky
+      x.fillStyle = mode === 'F' ? (lm.paint ? mix(own, veil.to, veil.t) : own) : (st[COL[mode]] || st.body);
     };
     const path = (fn) => { set(); x.beginPath(); fn(); x.closePath(); x.fill(); };
     const g = {

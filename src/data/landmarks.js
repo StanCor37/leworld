@@ -370,8 +370,30 @@ LW.LANDMARKS = [
     draw(g) { g.r(2, 44, 86, 22); g.r(34, 30, 22, 16); g.d(45, 30, 10, 16); g.r(44, 6, 2, 9); g.r(43, 4, 4, 3); g.L(); for (let x = 6; x < 86; x += 6) g.r(x, 50, 2, 10); g.r(39, 36, 12, 1); } },
   { id: 'arenal', name: 'ARENAL VOLCANO', city: 'COSTA RICA', country: 'Costa Rica', themes: ['country'], w: 90, h: 52,
     draw(g) { g.p([0, 52, 40, 6, 48, 4, 90, 52]); g.c(46, 2, 2); g.c(51, 0, 1.5); } },
-  { id: 'christ', name: 'CHRIST THE REDEEMER', city: 'RIO DE JANEIRO', country: 'Brazil', themes: ['country', 'sunset'], w: 70, h: 80,
-    draw(g) { g.p([0, 80, 26, 30, 44, 30, 70, 80]); g.r(32, 12, 6, 20); g.r(18, 14, 34, 3); g.c(35, 9, 3); } },
+  // Christ the Redeemer on Corcovado, in real colours: the pale soapstone statue (arm span
+  // about equal to its height, a slim robed column) on its pedestal, crowning the forested
+  // peak with its bare granite cliff falling away on one side.
+  { id: 'christ', name: 'CHRIST THE REDEEMER', city: 'RIO DE JANEIRO', country: 'Brazil', themes: ['country', 'sunset'], w: 72, h: 86,
+    paint: true, flat: true,
+    draw(g) {
+      const cx = 38, stone = '#e8e4da', stoneSh = '#b8b2a6', forest = '#3e7a46', forestDk = '#2a5a36', forestLt = '#5e9a5a';
+      // the mountain: gentle wooded slope on the left, sheer granite cliff on the right
+      g.F(forest); g.p([0, 86, 8, 74, 16, 64, 24, 52, 30, 42, 34, 37, 42, 37, 46, 42, 50, 54, 52, 66, 58, 76, 72, 86]);
+      g.F('#8e8a80'); g.p([42, 37, 46, 42, 50, 54, 52, 66, 55, 72, 48, 70, 45, 56, 43, 44]);
+      g.F('#a8a498'); g.p([42, 37, 44, 40, 46, 52, 45, 60, 43, 50]);
+      g.F(forestLt); for (const [x, y] of [[10, 74], [18, 64], [24, 56], [28, 48], [14, 80], [32, 44]]) g.r(x, y, 3, 2);
+      g.F(forestDk); for (const [x, y] of [[6, 80], [20, 70], [26, 62], [12, 76], [30, 52], [36, 42], [54, 78], [60, 80], [22, 78]]) g.r(x, y, 2, 2);
+      // pedestal and chapel base
+      g.F(stoneSh); g.r(33, 34, 10, 4);
+      g.F(stone); g.r(34, 29, 8, 6);
+      g.F(stoneSh); g.r(40, 29, 2, 6);
+      // the figure: robe, arms, head
+      g.F(stone);
+      g.p([35.5, 5, 40.5, 5, 41.5, 26, 42.5, 29, 33.5, 29, 34.5, 26]);
+      g.p([cx - 13, 5.5, cx + 13, 5.5, cx + 13, 7.2, cx + 4, 9.5, cx - 4, 9.5, cx - 13, 7.2]);
+      g.c(cx, 2.4, 2.2);
+      g.F(stoneSh); g.p([39, 6, 40.5, 6, 41.5, 26, 42.5, 29, 40, 29]); g.r(cx - 13, 7, 26, 0.9); g.r(cx + 0.6, 0.6, 1.4, 3.6);
+    } },
   { id: 'obelisco', name: 'OBELISCO', city: 'BUENOS AIRES', country: 'Argentina', themes: ['sunset', 'street'], w: 14, h: 94,
     colors: { body: '#ece8e0', light: '#a8b8c8' },
     draw(g) { g.p([2, 94, 12, 94, 10, 8, 7, 0, 4, 8]); g.L(); g.r(6, 30, 2, 3); } },
