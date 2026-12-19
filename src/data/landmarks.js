@@ -15,7 +15,7 @@ LW.LANDMARKS = [
   // office slab, and the central shaft carrying the two-storey bridge and the revolving
   // restaurant. Drawn in its own concrete palette with an outline so it stands out.
   { id: 'genex', name: 'GENEX TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial'], w: 74, h: 118,
-    palette: { body: '#e8e2e4', shade: '#c2babe', dark: '#4c5c86', light: '#ffd56b', outline: '#2a1d24' },
+    palette: { body: '#a89490', shade: '#8c7874', dark: '#4a3e54', light: '#ffb060', outline: '#3a2630' },
     draw(g) {
       // residential tower (west): slab with an arched roof, round shafts on both sides
       g.r(10, 22, 26, 95); g.d(23, 23, 13, 3);
