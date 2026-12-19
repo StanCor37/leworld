@@ -25,14 +25,18 @@
   <div class="row" id="themes"></div>
 </header>
 <div class="wrap"><canvas id="scene" width="320" height="180"></canvas></div>
-<p class="note">Internal resolution 320×180, scaled with nearest-neighbour. Scene pans automatically; Hunter cycles through every animation.</p>
+<p class="note">Internal resolution 320×180 (the game widens up to 400 on long phones), scaled with nearest-neighbour. The scene pans automatically; Zoe cycles through every animation.</p>
 
-<h2>Story UI</h2>
-<div class="row wrap">
-  <button data-ui="chat" class="on">LeMatch chat</button>
+<h2>Story &amp; screens</h2>
+<p class="note">Drawn by the game's own code (menus.js, story.js, ending.js, touch.js), so this always matches what players see.</p>
+<div class="row wrap" id="uiTabs">
+  <button data-ui="title" class="on">Title menu</button>
   <button data-ui="match">Match splash</button>
-  <button data-ui="dialog">Dialogue box</button>
+  <button data-ui="chat">LeMatch chat</button>
+  <button data-ui="map">Travel map</button>
+  <button data-ui="ending">Café ending</button>
   <button data-ui="touch">Touch controls</button>
+  <button data-ui="rotate">Rotate screen</button>
 </div>
 <div class="wrap"><canvas id="ui" width="320" height="180"></canvas></div>
 
@@ -45,6 +49,15 @@
 <script src="src/gfx/tiles.js"></script>
 <script src="src/gfx/backgrounds.js"></script>
 <script src="src/gfx/ui.js"></script>
+<script src="src/config.js"></script>
+<script src="src/data/content.js"></script>
+<script src="src/data/countries.js"></script>
+<script src="src/data/story.js"></script>
+<script src="src/engine/input.js"></script>
+<script src="src/touch.js"></script>
+<script src="src/menus.js"></script>
+<script src="src/story.js"></script>
+<script src="src/ending.js"></script>
 <script>
 LW.Sprites.build();
 const P = LW.PAL, F = LW.Font, S = LW.Sprites, T = LW.TILE;
@@ -62,9 +75,9 @@ const THEMES = ['street', 'avenue', 'country', 'industrial', 'train', 'palace', 
 const ENEMIES = {
   street: [['ex_walk', 'ex_gesture', 'ex_charge']],
   avenue: [['suitor_walk', 'suitor_throw'], ['suitor2_walk', 'suitor2_throw']],
-  country: [['suitor_walk'], ['inspector_walk']],
+  country: [['suitor_walk'], ['inspector_walk', 'inspector_inspect']],
   industrial: [['agitator_march', 'agitator_telegraph', 'agitator_charge'], ['agitator_march']],
-  train: [['preacher_idle', 'preacher_throw'], ['inspector_walk']],
+  train: [['preacher_idle', 'preacher_throw'], ['inspector_walk', 'inspector_inspect']],
   palace: [['pontiff_idle', 'pontiff_preach', 'pontiff_hurt']],
   sunset: [['ex_walk', 'ex_gesture', 'ex_charge'], ['chloe_wave', 'chloe_idle', 'chloe_phone']]
 };
@@ -97,10 +110,11 @@ const MAP = [
   '=========...##########====....==========',
   '=========...==========####....==========',
   '=========...==========================..'
-].map(r => r.replace(/#/g, '#'));
+];
 const WORLD_W = MAP[0].length * T;
 
-const HUNTER_ANIMS = [['hunter_idle', 6], ['hunter_run', 12], ['hunter_jump', 1], ['hunter_fall', 1], ['hunter_crouch', 1], ['hunter_fire', 6], ['hunter_hurt', 1], ['hunter_win', 4]];
+// Sprite names keep the internal id "hunter"; on screen she is Zoe.
+const ZOE_ANIMS = [['hunter_idle', 6], ['hunter_run', 12], ['hunter_jump', 1], ['hunter_fall', 1], ['hunter_crouch', 1], ['hunter_fire', 6], ['hunter_hurt', 1], ['hunter_win', 4]];
 
 function drawTiles(ctx, cam) {
   for (let y = 0; y < MAP.length; y++) for (let x = 0; x < MAP[y].length; x++) {
@@ -117,59 +131,74 @@ function drawTiles(ctx, cam) {
   }
 }
 
+// The agitators' EU-flag-crossed-out placard, held on a pole (as enemy.js draws it).
+function drawPlacard(ctx, x, feet, dir, bob, lift) {
+  const px = Math.round(x - dir * 5);
+  ctx.fillStyle = P.k; ctx.fillRect(px - 1, feet - 33 - lift + bob, 3, 24);
+  ctx.fillStyle = P.b; ctx.fillRect(px, feet - 33 - lift + bob, 1, 23);
+  S.draw(ctx, 'sign_eu_no', 0, px, feet - 30 - lift + bob, { rim: LW.Backgrounds.rim(theme) });
+}
+
 function frameScene(t) {
   const ctx = sctx;
   const cam = Math.round((Math.sin(t * 0.15) * 0.5 + 0.5) * (WORLD_W - LW.VIEW_W));
+  const rim = LW.Backgrounds.rim(theme);
   LW.Backgrounds.draw(ctx, theme, cam, t);
   drawTiles(ctx, cam);
   const gy = 8 * T - 12; // ground surface y in screen space
 
-  // checkpoint + goal
+  // checkpoint, goal, secret cat
   S.draw(ctx, (t % 4 < 2) ? 'checkpoint_off' : 'checkpoint_on', Math.floor(t * 4), 3 * T - cam, gy);
   S.draw(ctx, 'goal_gate', 0, 37 * T - cam, gy);
+  const petted = t % 6 > 3;
+  S.draw(ctx, petted ? 'cat_happy' : 'cat', Math.floor(t * (petted ? 3 : 1.5)), 14 * T + 8 - cam, 4 * T - 12);
 
   // collectibles bobbing
   const bob = Math.round(Math.sin(t * 4) * 2);
-  ['book', 'book_teal', 'book_orange', 'book_pink'].forEach((b, i) => S.draw(ctx, b, 0, (14 + i) * T - cam, 4 * T - 14 + bob));
+  ['book', 'book_teal', 'book_orange', 'book_pink', 'book_green'].forEach((b, i) => S.draw(ctx, b, 0, (32 + i * 1.1) * T - cam, 5 * T - 14 + bob));
   ['tool_drill', 'tool_hammer', 'tool_wrench', 'tool_saw'].forEach((b, i) => S.draw(ctx, b, 0, (5 + i * 1.2) * T - cam, gy - 22 + bob));
-  S.draw(ctx, 'sparkle', Math.floor(t * 8), 16 * T - cam, 3 * T - 12);
+  S.draw(ctx, 'sparkle', Math.floor(t * 8), 34 * T - cam, 4 * T - 12);
 
-  // moving platform + vanishing platforms + swinging sign + retracting spikes
+  // moving platform + vanishing platforms + swinging sign + pop-up spikes + falling block
   const mpx = 28 * T + Math.sin(t * 1.2) * 24;
   ctx.drawImage(LW.Props.movingPlatform(theme, 2), Math.round(mpx - cam), 6 * T - 12);
   const vf = Math.floor(t * 1.5) % 4;
   for (let i = 0; i < 3; i++) ctx.drawImage(LW.Props.vanishPlatform(Math.min(2, (vf + i) % 4 === 3 ? 2 : ((vf + i) % 4 === 2 ? 1 : 0))), (9 + i) * T - cam, 7 * T - 12);
   LW.Props.drawSwingSign(ctx, 22 * T - cam, 2 * T, Math.sin(t * 2) * 0.6, 22, SIGNS[theme]);
   const rs = Math.floor(t * 1.2) % 3;
-  S.draw(ctx, 'spikes_retract', rs, 34 * T - cam, gy - 16 + 16, {});
+  S.draw(ctx, 'spikes_retract', rs, 34 * T - cam, gy, { topLeft: false });
   if (rs === 1) LW.Props.drawWarning(ctx, 34 * T - cam, gy - 14, t);
   S.draw(ctx, 'falling_block', 0, 25 * T - cam + (Math.floor(t * 20) % 2), 3 * T, {});
 
-  // enemies
+  // enemies (agitators carry their placards)
   (ENEMIES[theme] || []).forEach((anims, i) => {
     const which = anims[Math.floor(t / 2.5) % anims.length];
     const ex = (18 + i * 6) * T + Math.sin(t * 0.8 + i) * 20;
-    const flip = Math.cos(t * 0.8 + i) < 0;
-    S.draw(ctx, which, Math.floor(t * 5), ex - cam, gy, { flip, rim: LW.Backgrounds.rim(theme) });
+    const dir = Math.cos(t * 0.8 + i) < 0 ? -1 : 1;
+    if (which.startsWith('agitator')) drawPlacard(ctx, ex - cam, gy, dir, which === 'agitator_march' ? Math.round(Math.sin(t * 8)) : 0, which === 'agitator_telegraph' ? 3 : 0);
+    S.draw(ctx, which, Math.floor(t * 5), ex - cam, gy, { flip: dir < 0, rim });
+    if (which === 'agitator_telegraph' || which === 'ex_charge' || which === 'suitor_throw' || which === 'preacher_throw')
+      LW.Props.drawWarning(ctx, ex - cam, gy - (which === 'agitator_telegraph' ? 52 : 30), t);
   });
   if (theme === 'palace') ctx.drawImage(LW.Props.soapbox(Math.floor(t / 2) % 4), 18 * T - cam - 24, gy - 2);
 
-  // projectiles
+  // projectiles: the MALE LONELINESS ball, plus the enemy bubbles and scrolls
   const pj = (t * 60) % 360;
   LW.Props.drawLonelinessShot(ctx, 20, 76, 1, (t * 90) % 340, t);
-  if (theme === 'avenue') ctx.drawImage(LW.Props.PROJ.heyBeautiful(), Math.round(320 - pj * 0.5), 60);
+  if (theme === 'avenue') ctx.drawImage(LW.Props.bubble(['HEY', 'BEAUTIFUL'], { fill: '#ffd0e4', ink: P.P, tail: 'right' }), Math.round(320 - pj * 0.5), 60);
+  if (theme === 'palace') ctx.drawImage(LW.Props.bubble(['BLAH'], { fill: P.g, ink: P.k, tail: 'right' }), Math.round(300 - pj * 0.4), 100);
   if (theme === 'train' || theme === 'palace') {
     const ph = (t * 0.8) % 1;
     S.draw(ctx, 'scroll', Math.floor(t * 10), 200 + ph * 80, 60 + (ph - 0.5) * (ph - 0.5) * 160);
   }
 
-  // Hunter: cycle animations, 2.5s each
-  const ai = Math.floor(t / 2.5) % HUNTER_ANIMS.length;
-  const [an, fps] = HUNTER_ANIMS[ai];
+  // Zoe: cycle animations, 2.5s each
+  const ai = Math.floor(t / 2.5) % ZOE_ANIMS.length;
+  const [an, fps] = ZOE_ANIMS[ai];
   const hx = 6 * T + 8 + (an === 'hunter_run' ? (t % 2.5) * 30 : 0);
   const hy = an === 'hunter_jump' ? gy - 20 : an === 'hunter_fall' ? gy - 10 : gy;
   const flash = an === 'hunter_hurt' && Math.floor(t * 12) % 2;
-  S.draw(ctx, an, Math.floor(t * fps), hx - cam, hy, { flash, rim: LW.Backgrounds.rim(theme) });
+  S.draw(ctx, an, Math.floor(t * fps), hx - cam, hy, { flash, rim });
   if (an === 'hunter_run' && Math.floor(t * 12) % 4 === 0) S.draw(ctx, 'dust', Math.floor(t * 12) % 3, hx - cam - 8, gy);
   if (an === 'hunter_win') S.draw(ctx, 'star', 0, hx - cam + 8, hy - 30 + bob);
 
@@ -181,45 +210,65 @@ function frameScene(t) {
   });
 }
 
-// ------------------------------------------------------------------ STORY UI
+// ------------------------------------------------------------------ STORY & SCREENS
+// These use the game's own renderers, fed with sample data.
 const uiC = document.getElementById('ui'), uctx = uiC.getContext('2d');
 uctx.imageSmoothingEnabled = false;
 scaleCanvas(uiC, 4);
-let uiMode = 'chat';
+let uiMode = 'title';
+const adv = { countries: LW.pickCountries(), completed: [], unlocked: 0 };
+const noop = () => {};
+const titleMenu = new LW.Menus.Menu([
+  { label: 'CONTINUE', note: 'LEVEL 3 - 1200 PTS - ' + adv.countries.hunter.name + ' TO ' + adv.countries.chloe.name },
+  { label: 'NEW ADVENTURE' },
+  { label: 'DIFFICULTY', value: () => 'CASUAL', change: noop },
+  { label: 'SOUND', value: () => 'ON', change: noop }
+]);
+const sampleStats = {
+  score: 4250, books: 12, booksTotal: 49, tools: 20, toolsTotal: 66, cats: 3, catsTotal: 7,
+  km: LW.Story.km(adv.countries.hunter, adv.countries.chloe), difficulty: 'casual',
+  reading: LW.BOOKS.slice(0, 12), firstBook: LW.BOOKS[0]
+};
+// Story scenes are stateful; rebuild them when they finish so they loop.
+let story = null, ending = null, idle = 0;
+function startStory(mode) {
+  idle = 0;
+  if (mode === 'match') story = new LW.Story.Runner([{ type: 'match' }], adv, noop);
+  else if (mode === 'chat') story = new LW.Story.Runner([{ type: 'chat', msgs: LW.STORY.intro, vars: { HUNTER_COUNTRY: adv.countries.hunter.name.toUpperCase(), CHLOE_COUNTRY: adv.countries.chloe.name.toUpperCase(), KM: LW.Story.fmt(sampleStats.km) } }], adv, noop);
+  else if (mode === 'map') story = LW.Story.interlude(adv, 2, 'industrial', 'RED FLAG DISTRICT', noop);
+  else story = null;
+  ending = mode === 'ending' ? new LW.Ending(sampleStats, { replay: noop, menu: noop }) : null;
+}
 document.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => {
   uiMode = b.dataset.ui; document.querySelectorAll('[data-ui]').forEach(x => x.classList.toggle('on', x === b));
+  startStory(uiMode);
 });
-const CHAT = [['them', 'Coffee?'], ['me', 'Absolutely. Where?'], ['them', 'There might be a small geographical complication.'], ['me', 'I own sensible boots.']];
 
+let lastUI = 0;
 function frameUI(t) {
-  const ctx = uctx;
-  if (uiMode === 'match') return LW.UI.matchSplash(ctx, t);
-  LW.Backgrounds.draw(ctx, 'sunset', t * 20, t);
-  if (uiMode === 'chat') {
-    ctx.globalAlpha = 0.6; ctx.fillStyle = P.k; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
-    const scr = LW.UI.phone(ctx, 160, 8, 150, 160);
-    let y = scr.y + 6;
-    const n = Math.min(CHAT.length, 1 + Math.floor((t % 8) / 1.5));
-    for (let i = 0; i < n; i++) y += LW.UI.chatBubble(ctx, scr, y, CHAT[i][0], CHAT[i][1]);
-    if (n < CHAT.length && Math.floor(t * 3) % 2) F.draw(ctx, '...', scr.x + 20, y + 2, { color: '#a07090' });
-    S.draw(ctx, 'hunter_idle', Math.floor(t * 2), 40, 170);
-    S.draw(ctx, 'chloe_phone', 0, 280, 170, { flip: true });
-  } else if (uiMode === 'dialog') {
-    S.draw(ctx, 'hunter_win', Math.floor(t * 3), 120, 120);
-    S.draw(ctx, 'chloe_wave', Math.floor(t * 3), 200, 120, { flip: true });
-    const lines = [['chloe', "How's the trip?"], ['hunter', 'Someone tried to debate my existence. I jumped over him.'], ['chloe', 'Good. I booked us a table.']];
-    const [who, text] = lines[Math.floor(t / 2.5) % 3];
-    LW.UI.dialogBox(ctx, who, text);
-  } else if (uiMode === 'touch') {
-    ctx.globalAlpha = 0.6; ctx.fillStyle = P.k; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
-    const p = Math.floor(t * 2) % 5;
-    LW.UI.touchButton(ctx, 28, 150, 18, 'left', p === 0);
-    LW.UI.touchButton(ctx, 70, 150, 18, 'right', p === 1);
-    LW.UI.touchButton(ctx, 49, 118, 11, 'down', p === 2);
-    LW.UI.touchButton(ctx, 250, 150, 18, 'fire', p === 3);
-    LW.UI.touchButton(ctx, 292, 132, 20, 'jump', p === 4);
-    LW.UI.smallButton(ctx, 302, 4, 'pause');
-    F.draw(ctx, 'ROTATE YOUR PHONE FOR THE FULL ADVENTURE', 160, 60, { color: P.g, align: 'center' });
+  const ctx = uctx, dt = Math.min(0.1, Math.max(0, t - lastUI)); lastUI = t;
+  if (uiMode === 'title') { LW.Menus.drawTitle(ctx, t, titleMenu, {}); return; }
+  if (uiMode === 'rotate') { LW.Touch.drawRotate(ctx, t); return; }
+  if (uiMode === 'touch') {
+    // a level behind the buttons, with each button lighting up in turn
+    LW.Backgrounds.draw(ctx, 'street', t * 20, t);
+    for (let x = 0; x < LW.VIEW_W; x += T) { ctx.drawImage(LW.Tiles.tile('street', 'top', (x / T) % 4), x, 132); ctx.drawImage(LW.Tiles.tile('street', 'fill', 1), x, 148); ctx.drawImage(LW.Tiles.tile('street', 'fill', 2), x, 164); }
+    S.draw(ctx, 'hunter_run', Math.floor(t * 12), 150, 132, { rim: LW.Backgrounds.rim('street') });
+    const keys = ['left', 'right', 'down', 'fire', 'jump'], on = keys[Math.floor(t * 2) % keys.length];
+    keys.forEach(k => (k === on ? LW.Input.press : LW.Input.release)(k, 'gallery'));
+    LW.Touch.enabled = true;
+    LW.Touch.draw(ctx, Math.floor(t / 4) % 2 === 1);
+    F.draw(ctx, Math.floor(t / 4) % 2 ? 'FIRE UNLOCKED' : 'FIRE LOCKED UNTIL 3 BOOKS', LW.VIEW_W / 2, 40, { color: P.g, align: 'center', outline: P.k });
+    return;
+  }
+  if (!story && !ending) startStory(uiMode);
+  if (story) {
+    story.update(dt); story.draw(ctx, t);
+    const s = story.steps[story.i];
+    if (story.done || (s && s.type !== 'chat' ? story.t > 6 : story.shown >= (s ? s.msgs.length : 0) && (idle += dt) > 3)) startStory(uiMode);
+  } else if (ending) {
+    ending.update(dt); ending.draw(ctx);
+    if (ending.phase === 'card' && ending.t > 5) startStory(uiMode);
   }
 }
 
@@ -238,9 +287,9 @@ function frameSheet(t) {
     ctx.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#443a54' : '#3a3248';
     ctx.fillRect(x, y, CW, CH);
     S.draw(ctx, n, Math.floor(t * 4), x + CW / 2, y + CH - 12);
-    const label = n.replace(/_/g, ' ');
-    F.draw(ctx, label.slice(0, 9), x + 2, y + CH - 9, { color: '#d9d0c0' });
-    if (label.length > 9) F.draw(ctx, label.slice(9, 18), x + 2, y + 2, { color: '#d9d0c0' });
+    const label = n.replace(/^hunter/, 'zoe').replace(/_/g, ' ');
+    F.draw(ctx, label.slice(0, 9), x + 2, y + CH - 9, { color: '#d9d0c0', font: 'small' });
+    if (label.length > 9) F.draw(ctx, label.slice(9, 18), x + 2, y + 2, { color: '#d9d0c0', font: 'small' });
   });
 }
 
@@ -257,10 +306,13 @@ window.snapScenes = async (t) => {
   for (const th of THEMES) { theme = th; frameScene(t); await snap('scene_' + th, scene); }
   window.FREEZE = null;
 };
-window.snapUI = async (t) => {
-  window.FREEZE = t;
-  for (const m of ['chat', 'match', 'dialog', 'touch']) { uiMode = m; frameUI(t); await snap('ui_' + m, uiC); }
+window.snapUI = async (secs) => {
   window.FREEZE = null;
+  for (const m of ['title', 'match', 'chat', 'map', 'ending', 'touch', 'rotate']) {
+    uiMode = m; startStory(m);
+    for (let i = 0; i < (secs || 3) * 60; i++) frameUI(lastUI + 1 / 60);
+    await snap('ui_' + m, uiC);
+  }
 };
 window.snapSheet = async (t) => { frameSheet(t || 0); await snap('sheet', sheet, 4); };
 
