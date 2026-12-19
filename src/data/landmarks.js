@@ -250,6 +250,88 @@ LW.LANDMARKS = [
         g.F(cream); g.r(mid - 3, H - 1, 6, 1);
       }
     } },
+  // Nyhavn, Copenhagen: the brightly painted 17th-century harbour houses with dark tiled
+  // roofs and dormers, and a tall ship's mast at the quay, standing in the street's row.
+  { id: 'nyhavn', name: 'NYHAVN', city: 'COPENHAGEN', country: 'Denmark', themes: ['street'], w: 113, h: 90,
+    front: true, flat: true, palette: { outline: '#1a1423' },
+    draw(g0) {
+      const k = 1.4, g = { F: g0.F, r: (a, b, w, h) => g0.r(a * k, b * k, w * k, h * k), p: pts => g0.p(pts.map(v => v * k)) };
+      const H = 64, ink = '#1a1423', cream = '#fff8e7', roof = '#4a3a3a';
+      const houses = [[0, 13, 46, '#e8b040'], [13, 12, 52, '#c84a3a'], [25, 14, 44, '#4a7ab0'], [39, 13, 50, '#e88a3a'], [52, 12, 47, '#f0e0b0'], [64, 16, 42, '#6a9a6a']];
+      for (const [x, w, h, col] of houses) {
+        const top = H - h, mid = x + w / 2;
+        g.F(col); g.r(x, top + 6, w, h - 6);
+        g.F(roof); g.p([x - 0.5, top + 6.5, mid, top, x + w + 0.5, top + 6.5]);
+        g.F(col); g.r(mid - 1.5, top + 3, 3, 3.5);
+        g.F(ink); g.r(x, top + 6, 1, h - 6); g.r(mid - 0.5, top + 4, 1, 1.5);
+        for (let y = top + 9; y + 4 < H - 7; y += 6) for (let wx = x + 2; wx + 2 < x + w - 1; wx += 4) {
+          g.F(cream); g.r(wx, y, 2.6, 4); g.F('#3e5a80'); g.r(wx + 0.8, y + 0.8, 1, 2.4);
+        }
+        g.F(ink); g.r(mid - 1.5, H - 7, 3, 7); g.F('#7a3a2a'); g.r(mid - 0.8, H - 6.4, 1.6, 6.4);
+        g.F(cream); g.r(x, top + 6, w, 0.8);
+      }
+      g.F('#6a4a30'); g.r(72, 2, 1.2, 60); g.r(66, 14, 13, 0.9); g.r(68, 28, 9, 0.9);
+      g.F('#c84a3a'); g.p([73, 2, 78, 3, 73, 4]);
+    } },
+  // Geirangerfjord: steep mountains with snow on top dropping into the deep blue fjord, the
+  // Seven Sisters falls streaming down the cliff and a red farmhouse on a ledge.
+  { id: 'geiranger', name: 'GEIRANGERFJORD', city: 'GEIRANGER', country: 'Norway', themes: ['country'], w: 154, h: 84, sink: -16,
+    paint: true, flat: true,
+    draw(g0) {
+      // drawn on a 110x60 grid, scaled up so the fjord shows above the level's hills
+      const k = 1.4, g = { F: g0.F, r: (a, b, w, h) => g0.r(a * k, b * k, w * k, h * k), p: pts => g0.p(pts.map(v => v * k)) };
+      g.F('#8a9aaa'); g.p([36, 46, 55, 14, 74, 46]); g.F('#ffffff'); g.p([50, 20, 55, 14, 60, 20, 56, 19]);
+      g.F('#4e5e5a'); g.p([0, 60, 0, 10, 12, 4, 26, 12, 40, 32, 48, 60]); g.p([110, 60, 110, 6, 96, 0, 84, 8, 66, 30, 60, 60]);
+      g.F('#3e4c4a'); g.p([26, 12, 40, 32, 48, 60, 36, 60, 30, 30]); g.p([84, 8, 96, 0, 110, 6, 110, 20, 98, 10]);
+      g.F('#ffffff'); g.p([6, 7, 12, 4, 18, 7, 14, 8]); g.p([90, 4, 96, 0, 102, 3, 97, 4]);
+      g.F('#4a7a4a'); g.p([0, 60, 0, 44, 14, 40, 30, 46, 44, 54, 46, 60]); g.p([110, 60, 110, 40, 92, 34, 76, 40, 64, 54, 62, 60]);
+      g.F('#3a6a9a'); g.p([40, 60, 44, 48, 66, 48, 66, 60]); g.F('#7aa8d0'); g.r(44, 48, 22, 0.8); g.r(48, 53, 12, 0.6);
+      g.F('#eef4f8'); for (const x of [16, 19, 22, 25]) g.r(x + (x % 2), 14, 0.8, 26 - (x % 3) * 3);
+      g.F('#b83a2e'); g.r(84, 33, 5, 3.4); g.F('#3a2a2a'); g.p([83.4, 33.2, 86.5, 31, 89.6, 33.2]);
+    } },
+  // Stockholm City Hall: red brick on the water, the slim square tower topped by a green
+  // copper lantern and the three golden crowns, the corner turret with its green cap.
+  { id: 'stockholmhall', name: 'CITY HALL', city: 'STOCKHOLM', country: 'Sweden', themes: ['street', 'sunset'], w: 70, h: 90,
+    paint: true, flat: true, sink: 6,
+    draw(g) {
+      const brick = '#a84a3a', sh = '#86382c', dk = '#4a2a24', cu = '#5a9a84', gold = '#e8c050';
+      g.F(brick); g.r(0, 58, 60, 32); g.r(48, 16, 14, 74); g.r(2, 48, 9, 12);
+      g.F(sh); g.r(58, 16, 4, 74); g.r(0, 86, 60, 4);
+      g.F(cu); g.d(6.5, 48.4, 5, 5); g.r(6, 40, 1, 4); g.r(49, 8, 12, 8); g.d(55, 8.4, 6, 3); g.r(54.4, 1, 1.2, 5);
+      g.F(gold); for (const x of [51, 55, 59]) g.c(x, 9.5, 1);  g.c(55, 1.5, 1.2);
+      g.F(dk); for (let y = 62; y < 84; y += 7) for (let x = 4; x < 46; x += 5) g.r(x, y, 2, 4);
+      for (let y = 22; y < 80; y += 9) g.r(53.5, y, 3, 5); g.r(50, 14, 10, 1);
+      g.F('#c86a50'); g.r(0, 58, 60, 1); g.r(48, 16, 1, 74);
+    } },
+  // Helsinki Cathedral: white neoclassical church above its great steps, columned porticoes,
+  // the green central dome on a colonnaded drum and four small green corner domes.
+  { id: 'helsinki', name: 'HELSINKI CATHEDRAL', city: 'HELSINKI', country: 'Finland', themes: ['street', 'sunset'], w: 60, h: 72,
+    paint: true, flat: true,
+    draw(g) {
+      const wh = '#f2f0ea', sh = '#cfcac0', dk = '#7a766c', gr = '#4a8a7a', grSh = '#3a6e62', gold = '#e8c050';
+      g.F(sh); g.r(2, 64, 56, 8); g.F(wh); for (let y = 65; y < 72; y += 2) g.r(2, y, 56, 1);
+      g.F(wh); g.r(8, 40, 44, 24); g.p([19, 41, 41, 41, 30, 34]);
+      g.F(sh); g.r(46, 40, 6, 24); g.p([22, 40, 38, 40, 30, 36]);
+      g.F(dk); for (let i = 0; i < 6; i++) g.r(20 + i * 3.6, 44, 1.6, 14); for (const x of [11, 15, 43, 47]) g.r(x, 46, 1.6, 6);
+      for (const x of [8, 46]) { g.F(wh); g.r(x, 34, 6, 6); g.F(gr); g.d(x + 3, 34.4, 3.6, 5); g.F(gold); g.r(x + 2.6, 26.6, 0.8, 3); }
+      g.F(wh); g.r(22, 24, 16, 11); g.F(dk); for (let i = 0; i < 6; i++) g.r(23 + i * 2.6, 26, 1, 7);
+      g.F(gr); g.d(30, 24.5, 10, 12); g.F(grSh); g.p([30, 12.5, 40, 24.5, 34, 24.5]);
+      g.F(wh); g.r(28.5, 9, 3, 4); g.F(gr); g.d(30, 9.2, 2, 2.4); g.F(gold); g.r(29.6, 1, 0.8, 7); g.r(28.6, 3, 2.8, 0.8);
+    } },
+  // Turning Torso, Malmo: nine stacked white cubes twisting a quarter turn up the tower,
+  // held by the steel spine down one side.
+  { id: 'turningtorso', name: 'TURNING TORSO', city: 'MALMO', country: 'Sweden', themes: ['avenue'], w: 28, h: 112,
+    paint: true, flat: true,
+    draw(g) {
+      const wh = '#e8ecf0', sh = '#b8c0cc', dk = '#4a5260', steel = '#8a929e';
+      for (let i = 0; i < 9; i++) {
+        const y = 112 - (i + 1) * 12, a = i / 8 * Math.PI / 2, wv = 9 + 5 * Math.abs(Math.cos(a * 2)), cx = 13 + Math.sin(a * 2) * 2.5;
+        g.F(wh); g.r(cx - wv / 2, y + 0.6, wv, 11.4);
+        g.F(sh); g.r(cx + wv / 2 - wv * 0.35 * Math.abs(Math.sin(a * 2 + 0.8)), y + 0.6, wv * 0.35 * Math.abs(Math.sin(a * 2 + 0.8)) + 0.5, 11.4);
+        g.F(dk); for (let r = 0; r < 3; r++) g.r(cx - wv / 2 + 1, y + 2 + r * 3.6, wv - 2, 0.8);
+      }
+      g.F(steel); for (let y = 4; y < 112; y += 1) g.r(13 + Math.sin(((112 - y) / 108) * Math.PI) * 9, y, 1.2, 1);
+    } },
   { id: 'stonehenge', name: 'STONEHENGE', city: 'WILTSHIRE', country: 'UK', themes: ['country'], w: 56, h: 22,
     colors: { body: '#9a9488', light: '#c8c4b8' },
     draw(g) { for (const x of [2, 14, 30, 42]) g.r(x, 6, 8, 16); g.r(0, 2, 24, 5); g.r(28, 2, 24, 5); g.r(52, 10, 4, 12); } },
@@ -521,7 +603,7 @@ LW.LANDMARKS = [
     } },
   // The Avenue of the Baobabs near Morondava: giant bottle-trunked trees with little crowns
   // along a red dirt road.
-  { id: 'baobabs', name: 'AVENUE OF THE BAOBABS', city: 'MORONDAVA', country: 'Madagascar', themes: ['street', 'sunset', 'country'], w: 90, h: 56, sink: 10,
+  { id: 'baobabs', name: 'AVENUE OF THE BAOBABS', city: 'MORONDAVA', country: 'Madagascar', themes: ['country', 'sunset'], w: 90, h: 56,
     paint: true, flat: true,
     draw(g) {
       g.F('#c08a5a'); g.r(0, 52, 90, 4); g.F('#d8a070'); g.r(0, 52, 90, 1);

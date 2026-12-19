@@ -113,7 +113,7 @@
       if (def.order === 6) last = shuffle(fromCountry(adv.countries.chloe.name), rnd).slice(0, 1);
     }
     if (theme === 'industrial') first = first.concat(all.filter(l => l.id === 'genex'));
-    if (theme === 'country') first = first.concat(all.filter(l => l.id === 'greatwall'));
+    if (theme === 'country') first = first.concat(all.filter(l => l.id === 'greatwall' || l.id === 'baobabs'));
     const fixed = new Set(first.concat(last).map(l => l.id));
     const pool = shuffle(all.filter(l => l.themes.includes(theme) && !fixed.has(l.id)), rnd);
     const span = (levelPw || 4000) * PARALLAX + LW.VIEW_W;
@@ -207,8 +207,9 @@
         continue;
       }
       // levels with a high skyline in front: every landmark shows ~3/4 of itself above it
-      // lm.sink: sit lower behind a high skyline, e.g. so a road at its foot stays hidden
-      const base = st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) + (lm.sink || 0) : st.base;
+      // lm.sink: sit lower (or, negative, higher) than usual, e.g. to hide a road at its foot
+      // behind rooftops, or to lift a fjord's water above the level's hills
+      const base = (st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) : st.base) + (lm.sink || 0);
       const top = base - lm.h;
       ctx.drawImage(img, sx - Math.round(lm.w / 2), top);
       // label just above the landmark; very tall ones (reaching the HUD) get it beside their top
