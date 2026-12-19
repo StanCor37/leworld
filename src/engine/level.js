@@ -85,7 +85,15 @@
       if (!k) continue;
       const sx = Math.round(tx * T - camX), sy = Math.round(ty * T - camY);
       if (k === 'spikes') LW.Sprites.draw(ctx, 'spikes', 0, sx, sy, { topLeft: true });
-      else ctx.drawImage(LW.Tiles.tile(this.theme, k, (tx * 7 + ty * 3) % 4), sx, sy);
+      else {
+        // Level 1's brick wall: mostly plain bricks, and now and then a poster, drain, heart or crack
+        let v = (tx * 7 + ty * 3) % 4;
+        if (this.theme === 'street' && k === 'fill') {
+          const h = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 0;
+          v = h % 50 < 46 ? h % 4 : 4 + (h % 50 - 46);
+        }
+        ctx.drawImage(LW.Tiles.tile(this.theme, k, v), sx, sy);
+      }
     }
   };
 
