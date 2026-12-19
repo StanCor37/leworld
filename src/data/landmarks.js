@@ -14,26 +14,30 @@ LW.LANDMARKS = [
   // Genex Tower (Western City Gate): tall residential slab between two round shafts, a lower
   // office slab, and the central shaft carrying the two-storey bridge and the revolving
   // restaurant. Drawn in its own concrete palette with an outline so it stands out.
-  { id: 'genex', name: 'GENEX TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial'], w: 74, h: 118,
+  // Proportions measured from photos: two equally wide slabs (the east one ~10% lower), each
+  // with round shafts on its outer sides, a gap a third of a slab wide under the bridge, and
+  // the central shaft rising above both to the revolving restaurant and antenna.
+  { id: 'genex', name: 'GENEX TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial'], w: 80, h: 120,
     palette: { body: '#a89490', shade: '#8c7874', dark: '#4a3e54', light: '#ffb060', outline: '#3a2630' },
     draw(g) {
-      // residential tower (west): slab with an arched roof, round shafts on both sides
-      g.r(10, 22, 26, 95); g.d(23, 23, 13, 3);
-      g.S(); g.r(2, 24, 8, 93); g.r(1, 21, 10, 4); g.r(36, 25, 6, 92);
-      // office tower (east): lower slab with its own arched roof and a slim side shaft
-      g.B(); g.r(55, 44, 15, 73); g.d(62.5, 45, 7.5, 2);
-      g.S(); g.r(69, 46, 4, 71);
-      // central shaft, the bridge to the west tower, and the revolving restaurant on top
-      g.r(47, 18, 8, 99);
-      g.B(); g.r(42, 40, 13, 11);
-      g.r(46, 9, 10, 10); g.e(51, 10, 10, 2.5); g.r(47, 4, 8, 6); g.r(49, 2, 4, 3); g.r(50, 1, 1, 2);
+      // residential tower (west): slab with a slightly arched roof between two round shafts
+      g.r(7, 34, 23, 85); g.d(18.5, 35, 11.5, 2);
+      g.S(); g.r(2, 33, 5, 86); g.r(1, 32, 7, 3); g.r(30, 33, 6, 86);
+      // office tower (east): a little lower, round shaft on its outer side
+      g.B(); g.r(51, 41, 21, 78); g.d(61.5, 42, 10.5, 2);
+      g.S(); g.r(72, 37, 6, 82); g.r(71, 36, 8, 3);
+      // central shaft between the two, carrying the bridge and the revolving restaurant
+      g.r(45, 31, 6, 88); g.r(46, 26, 4, 6);
+      g.B(); g.r(36, 33, 9, 10);                                   // two-storey bridge
+      g.r(41, 20, 15, 8); g.e(48.5, 21, 9, 2); g.r(43, 14, 8, 7);    // restaurant drum, rim, top deck
+      g.r(46.5, 2, 1, 13); g.r(45.5, 6, 3, 1);                       // antenna
       // windows: blue bands of flats and offices, a few lit
       g.D();
-      for (let y = 28; y < 114; y += 3) for (let x = 12; x < 34; x += 4) g.r(x, y, 3, 2);
-      for (let y = 49; y < 114; y += 3) for (let x = 57; x < 68; x += 3) g.r(x, y, 2, 2);
-      g.r(43, 43, 11, 1); g.r(43, 47, 11, 1); g.r(45, 12, 12, 1);
+      for (let y = 38; y < 116; y += 3) for (let x = 9; x < 28; x += 4) g.r(x, y, 3, 2);
+      for (let y = 45; y < 116; y += 3) for (let x = 53; x < 70; x += 4) g.r(x, y, 3, 2);
+      g.r(37, 36, 7, 1); g.r(37, 40, 7, 1); g.r(42, 23, 13, 1); g.r(44, 16, 6, 1);
       g.L();
-      for (const [x, y] of [[16, 37], [24, 52], [12, 70], [28, 85], [20, 100], [60, 58], [63, 79], [57, 97], [48, 12]]) g.r(x, y, 3, 2);
+      for (const [x, y] of [[13, 44], [21, 59], [9, 77], [25, 92], [17, 107], [57, 52], [65, 71], [53, 89], [61, 104]]) g.r(x, y, 3, 2);
     } },
   { id: 'avala', name: 'AVALA TOWER', city: 'BELGRADE', country: 'Serbia', themes: ['industrial', 'country'], w: 22, h: 92,
     draw(g) { g.p([2, 92, 20, 92, 12, 52, 10, 52]); g.r(10, 16, 2, 38); g.e(11, 26, 6, 4); g.r(10.5, 0, 1, 18); g.L(); g.r(7, 25, 8, 1); } },
