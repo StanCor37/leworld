@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeWorld landmarks</title>
+<meta name="claude:search" content="A tour of the real-world landmarks that drift through the backgrounds of LeWorld, a pixel-art platformer. Pick one of the seven levels to see its skyline rendered by the game, drag to scroll past each landmark, or tap a landmark card to fly the camera to it. Dark retro arcade look with crisp pixel art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#c9d2e7;--ink:#1a1423;--soft:#46506a;--card:#fcf6e7;--line:#a9b4d4;--blue:#2b3bff;--acid:#7cff2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tab,.chip,.count{font-family:Silkscreen,monospace}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(22px,3.4vw,32px);line-height:1;margin:0 0 10px;color:var(--ink);display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+#wm{height:clamp(62px,9vw,93px);width:auto;image-rendering:pixelated}
+.lede{margin:0 0 18px;color:var(--soft);max-width:68ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.tab{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;border-radius:4px;cursor:pointer}
+.tab[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.tab:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{position:relative;margin:10px 0 6px;border-radius:6px;overflow:hidden;background:#000;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#view{width:100%;height:auto}
+.hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-bottom:28px}
+.nav{display:flex;gap:8px}
+.nav button{min-width:44px;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;font-size:18px;cursor:pointer}
+h2{font-size:20px;margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+.count{font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;border:2px solid var(--line);background:var(--card);border-radius:6px;overflow:hidden;cursor:pointer;color:inherit;text-align:left;padding:0;font:inherit}
+.card:hover{border-color:var(--blue)}
+.tab:hover:not([aria-pressed=true]),.nav button:hover{background:var(--acid)}
+.card canvas{width:100%;height:auto}
+.card b{display:block;padding:8px 10px 0;font-size:14px;line-height:1.25}
+.card span{display:block;padding:2px 10px 10px;font-size:13px;color:var(--soft)}
+.chip{font-size:11px;color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-label="LeWorld landmarks"><canvas id="wm" aria-hidden="true"></canvas><span aria-hidden="true">landmarks</span></h1>
+  <p class="lede"><span id="lede">Real places from around the world</span> can drift through the backgrounds of LeWorld's seven levels. In the game each level shows just one of them, picked for your adventure; here you can see every level's whole pool. Pick a level, drag the skyline to travel along it, or tap a landmark to fly straight to it.</p>
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Levels"></div>
+  <div class="stage" id="stage"><canvas id="view" width="400" height="180" aria-label="Level skyline with landmarks"></canvas></div>
+  <div class="hint"><span id="where">Drag, swipe or use the arrow keys to travel.</span><span class="nav"><button id="prev" aria-label="Previous landmark">&#8592;</button><button id="next" aria-label="Next landmark">&#8594;</button></span></div>
+  <div id="list"></div>
+  <p class="hint" style="margin-top:28px"><a href="./" style="color:var(--blue)">Play LeWorld</a><a href="gallery.html" style="color:var(--blue)">Graphics gallery</a></p>
+</main>
+
+<script src="src/gfx/core.js"></script>
+<script src="src/gfx/font.js"></script>
+<script src="src/gfx/wordmark.js"></script>
+<script src="src/gfx/sprites.js"></script>
+<script src="src/gfx/tiles.js"></script>
+<script src="src/gfx/backgrounds.js"></script>
+<script src="src/gfx/landmarks.js"></script>
+<script src="src/data/landmarks.js"></script>
+<script>
+{
+  // The game's own renderer draws everything here; the tour lays out every landmark of a level.
+  LW.VIEW_W = 400;
+  { const src = LW.Wordmark.canvas(), wm = document.getElementById('wm'); wm.width = src.width; wm.height = src.height; wm.getContext('2d').drawImage(src, 0, 0); }
+  document.getElementById('lede').textContent = LW.LANDMARKS.length + ' real places from ' + new Set(LW.LANDMARKS.map(l => l.country)).size + ' countries';
+  LW.Sprites.build();
+  const ORDER = ['street', 'avenue', 'country', 'industrial', 'train', 'palace', 'sunset'];
+  const SKY = { street: '#c9d2e7', avenue: '#4a2a6e', country: '#a6dcff', industrial: '#94503a', train: '#4a1e72', palace: '#7a2a4a', sunset: '#d8607e' };
+  const P = { palace: 0.2 }, par = th => P[th] || LW.Landmarks.PARALLAX;
+  const label = th => LW.Tiles.THEMES[th].label;
+  const byTheme = th => LW.LANDMARKS.filter(l => l.themes.includes(th));
+
+  // Every landmark of the level, evenly spaced (the game picks a shuffled subset per adventure).
+  function layout(th) {
+    const list = byTheme(th);
+    if (th === 'palace') return list.map((lm, i) => ({ lm, x: 102 + 110 * (1 + i * 2) }));
+    return list.map((lm, i) => ({ lm, x: 200 + i * 190 }));
+  }
+
+  const view = document.getElementById('view'), ctx = view.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  let theme = 'industrial', placed = layout(theme), cam = 0, target = null, idle = 0, focus = 0;
+  const camFor = i => (placed[i].x - LW.VIEW_W / 2) / par(theme);
+  const maxCam = () => camFor(placed.length - 1) + 60;
+
+  function setTheme(th, i) {
+    theme = th; placed = layout(th); focus = i || 0; cam = camFor(focus); target = null; idle = 0;
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === th));
+    say();
+  }
+  function fly(i) { focus = Math.max(0, Math.min(placed.length - 1, i)); target = camFor(focus); idle = 0; say(); }
+  function say() {
+    const lm = placed[focus].lm;
+    document.getElementById('where').textContent = label(theme) + ': ' + (focus + 1) + ' of ' + placed.length + ', ' + lm.name.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) + ', ' + lm.city.charAt(0) + lm.city.slice(1).toLowerCase();
+  }
+
+  // level tabs
+  document.getElementById('tabs').innerHTML = ORDER.map((th, n) => `<button class="tab" data-th="${th}" aria-pressed="false">${n + 1}. ${label(th)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTheme(b.dataset.th));
+
+  // landmark cards, grouped by the level they belong to first
+  const list = document.getElementById('list');
+  list.innerHTML = ORDER.map(th => {
+    const items = LW.LANDMARKS.filter(l => l.themes[0] === th);
+    return `<h2>${label(th)} <span class="count">${items.length}</span></h2><div class="grid">` +
+      items.map(l => `<button class="card" data-id="${l.id}"><canvas width="150" height="110"></canvas><b>${l.name.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase())}</b><span>${l.city.charAt(0) + l.city.slice(1).toLowerCase()}, ${l.country}<br><i class="chip">${l.themes.map(label).join(' · ')}</i></span></button>`).join('') + '</div>';
+  }).join('');
+  for (const card of list.querySelectorAll('.card')) {
+    const lm = LW.LANDMARKS.find(l => l.id === card.dataset.id), th = lm.themes[0];
+    const c = card.querySelector('canvas'), x = c.getContext('2d');
+    x.imageSmoothingEnabled = false; x.fillStyle = SKY[th]; x.fillRect(0, 0, 150, 110);
+    const img = LW.Landmarks.sprite(lm, th), k = Math.min(1, 96 / lm.h, 136 / lm.w) >= 1 ? 1 : Math.min(96 / lm.h, 136 / lm.w);
+    x.drawImage(img, Math.round(75 - lm.w * k / 2), Math.round(104 - lm.h * k), Math.round(lm.w * k), Math.round(lm.h * k));
+    card.onclick = () => {
+      setTheme(th);
+      const i = placed.findIndex(p => p.lm.id === lm.id);
+      cam = Math.max(0, camFor(i) - 400); fly(i);
+      document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  }
+
+  // travel: drag, wheel, arrows and buttons
+  const stage = document.getElementById('stage');
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, cam }; target = null; idle = 0; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (drag) { cam = drag.cam - (e.clientX - drag.x) / (view.clientWidth / LW.VIEW_W) / par(theme); idle = 0; } });
+  stage.addEventListener('pointerup', () => { drag = null; });
+  stage.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { cam += e.deltaX * 2; target = null; idle = 0; e.preventDefault(); } }, { passive: false });
+  document.getElementById('prev').onclick = () => fly(focus - 1);
+  document.getElementById('next').onclick = () => fly(focus + 1);
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') fly(focus + 1); if (e.key === 'ArrowLeft') fly(focus - 1); });
+
+  // draw: the level's sky and layers with its landmarks, plus a strip of its ground tiles
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000), t = now / 1000; last = now;
+    idle += dt;
+    if (target != null) { cam += (target - cam) * Math.min(1, dt * (reduce ? 30 : 4)); if (Math.abs(target - cam) < 1) target = null; }
+    else if (!drag && idle > 4 && !reduce) cam += dt * 40;                // gentle drift when left alone
+    if (cam > maxCam()) cam = 0;
+    cam = Math.max(0, cam);
+    // keep the counter on the landmark nearest the middle
+    const mid = cam * par(theme) + LW.VIEW_W / 2;
+    let best = 0; placed.forEach((p, i) => { if (Math.abs(p.x - mid) < Math.abs(placed[best].x - mid)) best = i; });
+    if (best !== focus && target == null) { focus = best; say(); }
+    LW.Backgrounds.draw(ctx, theme, cam, t, { landmarks: placed });
+    const T = LW.TILE, off = Math.round(cam) % T;
+    for (let x = -off; x < LW.VIEW_W; x += T) {
+      const v = Math.abs(Math.floor((x + cam) / T)) % 4;
+      ctx.drawImage(LW.Tiles.tile(theme, 'top', v), x, 180 - 2 * T);
+      ctx.drawImage(LW.Tiles.tile(theme, 'fill', v), x, 180 - T);
+    }
+    requestAnimationFrame(frame);
+  }
+  setTheme('industrial');
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
