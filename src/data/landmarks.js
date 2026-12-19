@@ -402,7 +402,9 @@ LW.LANDMARKS = [
     draw(g) { g.r(4, 90, 22, 30); g.r(7, 64, 16, 28); g.r(10, 40, 10, 26); g.r(12, 20, 6, 22); g.r(14, 0, 2, 22); g.L(); for (let y = 24; y < 118; y += 6) g.r(14, y, 2, 2); } },
   { id: 'pearl', name: 'ORIENTAL PEARL TOWER', city: 'SHANGHAI', country: 'China', themes: ['avenue'], w: 34, h: 104,
     draw(g) { g.p([4, 104, 15, 70, 19, 70, 30, 104]); g.r(15, 14, 4, 60); g.c(17, 74, 10); g.c(17, 38, 7); g.c(17, 18, 4); g.r(16.5, 0, 1, 16); g.L(); g.r(11, 72, 4, 2); g.r(13, 36, 3, 2); } },
-  { id: 'greatwall', name: 'GREAT WALL', city: 'CHINA', country: 'China', themes: ['train', 'country'], w: 120, h: 40,
+  // The Great Wall runs along a rolling ridge through the whole of The Long Way Round
+  // (span: drawn by the renderer, see LW.Landmarks); draw() is only its picture for menus.
+  { id: 'greatwall', name: 'GREAT WALL', city: 'CHINA', country: 'China', themes: ['country'], w: 120, h: 40, span: true,
     colors: { body: '#a89a7a', light: '#e0d8c0' },
     draw(g) { g.p([0, 40, 0, 30, 30, 16, 60, 26, 90, 10, 120, 22, 120, 40]); for (const [x, y] of [[28, 8], [88, 2]]) g.r(x, y, 10, 12); for (let x = 2; x < 118; x += 6) g.r(x, 12 + Math.abs(60 - x) * 0.1, 3, 2); g.L(); g.r(31, 12, 4, 4); g.r(91, 6, 4, 4); } },
   { id: 'marinabay', name: 'MARINA BAY SANDS', city: 'SINGAPORE', country: 'Singapore', themes: ['avenue'], w: 70, h: 62,

@@ -113,6 +113,7 @@
       if (def.order === 6) last = shuffle(fromCountry(adv.countries.chloe.name), rnd).slice(0, 1);
     }
     if (theme === 'industrial') first = first.concat(all.filter(l => l.id === 'genex'));
+    if (theme === 'country') first = first.concat(all.filter(l => l.id === 'greatwall'));
     const fixed = new Set(first.concat(last).map(l => l.id));
     const pool = shuffle(all.filter(l => l.themes.includes(theme) && !fixed.has(l.id)), rnd);
     const span = (levelPw || 4000) * PARALLAX + LW.VIEW_W;
@@ -141,6 +142,35 @@
     pending = [];
   }
 
+  // The Great Wall: a continuous wall along a rolling ridge across the whole level, with
+  // crenellations and a watchtower every ~100px. Drawn column by column in layer space so it
+  // scrolls with the other landmarks; labelled once, at its entry's x.
+  function ridge(X) { return 15 + 7 * Math.sin(X / 53) + 4 * Math.sin(X / 19 + 2) + 3 * Math.sin(X / 131 + 1); }
+  function drawWall(ctx, e, cam, theme, p, st) {
+    const v = st.real || st.veil || { to: st.body, t: 0.45 }, c = col => mix(col, v.to, v.t);
+    const hill = c('#5e8a52'), hillDk = c('#4a7244'), stone = c('#c0ac84'), sh = c('#9a8662'), lit = c('#e0d4b4'), dk = c('#5a4a3a');
+    const base = st.horizon != null ? st.horizon + 14 : st.base, off = cam * p, W = LW.VIEW_W;
+    for (let col = 0; col < W; col++) {
+      const X = col + off, top = Math.round(base - ridge(X));
+      ctx.fillStyle = hill; ctx.fillRect(col, top, 1, base - top + 6);
+      if (Math.floor(X) % 9 < 2) { ctx.fillStyle = hillDk; ctx.fillRect(col, top + 3, 1, 2); }
+      ctx.fillStyle = stone; ctx.fillRect(col, top - 4, 1, 4);
+      ctx.fillStyle = lit; ctx.fillRect(col, top - 4, 1, 1);
+      ctx.fillStyle = sh; ctx.fillRect(col, top - 1, 1, 1);
+      if (Math.floor(X) % 3 === 0) { ctx.fillStyle = stone; ctx.fillRect(col, top - 6, 1, 2); }
+    }
+    for (let k = Math.floor((off - 60) / 101); k <= Math.ceil((off + W + 60) / 101); k++) {
+      const TX = k * 101 + 40, sx = Math.round(TX - off), top = Math.round(base - ridge(TX));
+      ctx.fillStyle = stone; ctx.fillRect(sx - 4, top - 14, 8, 14);
+      for (let i = 0; i < 4; i++) ctx.fillRect(sx - 4 + i * 2.5, top - 16, 1, 2);
+      ctx.fillStyle = sh; ctx.fillRect(sx + 2, top - 14, 2, 14);
+      ctx.fillStyle = lit; ctx.fillRect(sx - 4, top - 14, 8, 1);
+      ctx.fillStyle = dk; ctx.fillRect(sx - 2, top - 10, 1, 3); ctx.fillRect(sx + 1, top - 10, 1, 3); ctx.fillRect(sx - 1, top - 5, 2, 5);
+    }
+    const lx = Math.round(e.x - off);
+    if (lx > -80 && lx < W + 80) label(ctx, e.lm, lx, Math.round(base - ridge(e.x)) - 37, st.label);
+  }
+
   // front: the mid layer ({p, y}) when drawing landmarks that stand in its row of houses
   // (lm.front), otherwise the normal pass behind it. A front landmark keeps its x meaning: it
   // is centred on screen at the same camera position a back landmark would be.
@@ -149,7 +179,9 @@
     if (!placed || !placed.length) return;
     const st = STYLE[theme] || STYLE.street;
     const p = theme === 'palace' ? 0.2 : PARALLAX;
+    if (!front) for (const e of placed) if (e.lm.span) drawWall(ctx, e, cam, theme, p, st);
     for (const { lm, x } of placed) {
+      if (lm.span) continue;
       if (!!lm.front !== !!front) continue;
       if (front) {
         const half = LW.VIEW_W / 2, sx = Math.round(half + (x - half) * front.p / p - cam * front.p);
