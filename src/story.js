@@ -232,8 +232,7 @@
     const s = this.steps[this.i], adv = this.adv;
     if (s.type === 'match') drawMatch(ctx, t, adv);
     else if (s.type === 'chat') {
-      LW.Backgrounds.draw(ctx, s.theme || 'sunset', t * 12, t);
-      ctx.globalAlpha = 0.45; ctx.fillStyle = P.k; ctx.fillRect(0, 0, LW.VIEW_W, VH); ctx.globalAlpha = 1;
+      LW.pageBackdrop(ctx, t * 12, t);
       const msgs = s.msgs.slice(0, this.shown).map(([w, txt]) => [w, fill(txt, s.vars)]);
       const nx = s.msgs[this.shown];
       const typing = nx && nx[0] !== 'sys' && this.wait < 99 ? nx[0] : null;
@@ -241,7 +240,7 @@
         const p = s.map.from + (s.map.to - s.map.from) * Math.min(1, this.t / 1.6);
         if (s.title) F.wrap(s.title, MW).forEach((l, i) => F.draw(ctx, l, 8, 8 + i * 10, { color: P.g, outline: P.k }));
         drawMap(ctx, 8, 32, adv.countries.hunter, adv.countries.chloe, p, t);
-        if (s.sub) F.draw(ctx, s.sub, 8 + MW / 2, 126, { color: P.w, outline: P.k, align: 'center' });
+        if (s.sub) F.draw(ctx, s.sub, 8 + MW / 2, 126, { color: LW.CHROME.ink, align: 'center' });
         drawPhone(ctx, LW.VIEW_W - 122, 8, 116, 158, msgs, typing, t);
       } else {
         const C = LW.VIEW_W / 2;
@@ -250,15 +249,14 @@
         drawPhone(ctx, C - 70, 8, 140, 158, msgs, typing, t);
       }
       if (this.shown >= s.msgs.length && Math.floor(t * 2.5) % 2 === 0)
-        F.draw(ctx, 'JUMP OR TAP', s.map ? 8 + MW / 2 : LW.VIEW_W / 2, VH - 12, { color: P.w, align: 'center', outline: P.k });
+        F.draw(ctx, 'JUMP OR TAP', s.map ? 8 + MW / 2 : LW.VIEW_W / 2, VH - 12, { color: LW.CHROME.ink, align: 'center' });
     } else if (s.type === 'map') {
-      LW.Backgrounds.draw(ctx, 'sunset', t * 8, t);
-      ctx.globalAlpha = 0.5; ctx.fillStyle = P.k; ctx.fillRect(0, 0, LW.VIEW_W, VH); ctx.globalAlpha = 1;
+      LW.pageBackdrop(ctx, t * 8, t);
       F.draw(ctx, s.title, LW.VIEW_W / 2, 10, { color: P.g, scale: 2, align: 'center', outline: P.k });
       const p = (s.from || 0) + ((s.to || 0) - (s.from || 0)) * Math.min(1, this.t / 1.6);
       drawMap(ctx, LW.VIEW_W / 2 - MW / 2, 36, adv.countries.hunter, adv.countries.chloe, p, t);
-      if (s.sub) F.draw(ctx, fill(s.sub, s.vars), LW.VIEW_W / 2, 132, { color: P.w, align: 'center', outline: P.k });
-      if (this.t > 0.5 && Math.floor(t * 2.5) % 2 === 0) F.draw(ctx, 'JUMP OR TAP TO GO', LW.VIEW_W / 2, 158, { color: P.w, align: 'center', outline: P.k });
+      if (s.sub) F.draw(ctx, fill(s.sub, s.vars), LW.VIEW_W / 2, 132, { color: LW.CHROME.ink, align: 'center' });
+      if (this.t > 0.5 && Math.floor(t * 2.5) % 2 === 0) F.draw(ctx, 'JUMP OR TAP TO GO', LW.VIEW_W / 2, 158, { color: LW.CHROME.ink, align: 'center' });
     }
     // skip button
     const r = this.skipRect;

@@ -12,7 +12,14 @@ LW.HUD_H = 20;          // height of the in-game top bar
 // Shared palette. Single characters are used as keys inside pixel maps.
 // Interface surfaces, nudged toward the web page (promo.html): slate ink-blue panels instead of
 // plum, the page's electric blue for selections and its lavender for their edge.
-LW.CHROME = { panel: '#262c40', panelHi: '#3c4562', select: '#2b3bff', selectEdge: '#c9d2e7', splash: '#1c2140' };
+LW.CHROME = { panel: '#262c40', panelHi: '#3c4562', select: '#2b3bff', selectEdge: '#c9d2e7', splash: '#c9d2e7',
+  // the web page's own tokens, for menu and story screens
+  page: '#c9d2e7', cream: '#fcf6e7', ink: '#1a1423', soft: '#5a6380', line: '#a9b4d4' };
+// Backdrop for menu and story screens: the lavender Out of Office street under a soft page-lavender wash.
+LW.pageBackdrop = function (ctx, cam, t, wash) {
+  LW.Backgrounds.draw(ctx, 'street', cam, t);
+  ctx.globalAlpha = wash == null ? 0.5 : wash; ctx.fillStyle = LW.CHROME.page; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.globalAlpha = 1;
+};
 
 LW.PAL = {
   k: '#1a1423', // outline / ink
