@@ -10,9 +10,9 @@ LW.TILE = 16;
 LW.HUD_H = 20;          // height of the in-game top bar
 
 // Shared palette. Single characters are used as keys inside pixel maps.
-// Interface surfaces, nudged toward the web page (promo.html): slate ink-blue panels instead of
-// plum, the page's electric blue for selections and its lavender for their edge.
-LW.CHROME = { panel: '#262c40', panelHi: '#3c4562', select: '#2b3bff', selectEdge: '#c9d2e7', splash: '#c9d2e7',
+// Interface surfaces, nudged toward the web page (promo.html): dark panels in the page's own ink
+// (the purple-black of its text), the page's electric blue for selections and its lavender for their edge.
+LW.CHROME = { panel: '#1a1423', panelHi: '#3a3050', select: '#2b3bff', selectEdge: '#c9d2e7', splash: '#c9d2e7',
   // the web page's own tokens, for menu and story screens
   page: '#c9d2e7', cream: '#fcf6e7', ink: '#1a1423', soft: '#5a6380', line: '#a9b4d4',
   // pink for labels on cream panels (the game pink is too light there: 2.2:1; this is 4.7:1)
