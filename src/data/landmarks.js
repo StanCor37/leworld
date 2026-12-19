@@ -192,6 +192,7 @@ LW.LANDMARKS = [
     colors: { body: '#e0d4bc', light: '#fff6e4' },
     draw(g) { g.r(2, 38, 28, 24); g.r(8, 12, 16, 28); for (let x = 8; x < 24; x += 4) g.r(x, 9, 2, 3); g.d(3, 38, 2, 4); g.d(29, 38, 2, 4); g.L(); g.r(13, 18, 6, 6); g.r(10, 30, 3, 4); g.r(19, 30, 3, 4); g.r(14, 46, 4, 8); } },
   { id: 'cashel', name: 'ROCK OF CASHEL', city: 'TIPPERARY', country: 'Ireland', themes: ['country'], w: 70, h: 52,
+    colors: { body: '#8e8a7e', light: '#e8e0c8' },
     draw(g) { g.p([0, 52, 12, 34, 58, 34, 70, 52]); g.r(14, 18, 30, 18); g.r(44, 8, 8, 28); g.r(20, 12, 8, 8); for (let x = 14; x < 44; x += 4) g.r(x, 15, 2, 3); g.L(); g.r(47, 14, 2, 4); g.r(24, 24, 3, 6); } },
   { id: 'zagreb', name: 'ZAGREB CATHEDRAL', city: 'ZAGREB', country: 'Croatia', themes: ['street', 'sunset'], w: 38, h: 92,
     colors: { body: '#d0c8b8', light: '#f4f0e6' },
@@ -200,6 +201,7 @@ LW.LANDMARKS = [
     colors: { body: '#b8b8b4', light: '#ececea' },
     draw(g) { g.p([0, 86, 0, 72, 6, 72, 6, 58, 12, 58, 12, 42, 18, 42, 20, 12, 23, 0, 26, 12, 28, 42, 34, 42, 34, 58, 40, 58, 40, 72, 46, 72, 46, 86]); g.L(); g.r(22, 24, 2, 3); for (let y = 46; y < 84; y += 8) g.r(21, y, 4, 4); } },
   { id: 'kinderdijk', name: 'KINDERDIJK WINDMILL', city: 'NETHERLANDS', country: 'Netherlands', themes: ['country'], w: 40, h: 56,
+    colors: { body: '#6a4a3a', light: '#f0e8d8' },
     draw(g) { g.p([12, 56, 28, 56, 24, 22, 16, 22]); g.d(20, 22, 4, 4); g.p([20, 20, 4, 4, 6, 2]); g.p([20, 20, 36, 4, 38, 6]); g.p([20, 20, 4, 36, 2, 34]); g.p([20, 20, 36, 36, 38, 34]); g.L(); g.r(18, 44, 4, 12); } },
   // Tyn Church over Old Town Square: twin Gothic towers, each a cluster of black spires with
   // gilded tips, the church roof between them and the arcaded houses in front.
@@ -248,6 +250,7 @@ LW.LANDMARKS = [
       }
     } },
   { id: 'stonehenge', name: 'STONEHENGE', city: 'WILTSHIRE', country: 'UK', themes: ['country'], w: 56, h: 22,
+    colors: { body: '#9a9488', light: '#c8c4b8' },
     draw(g) { for (const x of [2, 14, 30, 42]) g.r(x, 6, 8, 16); g.r(0, 2, 24, 5); g.r(28, 2, 24, 5); g.r(52, 10, 4, 12); } },
   { id: 'atomium', name: 'ATOMIUM', city: 'BRUSSELS', country: 'Belgium', themes: ['industrial'], w: 52, h: 74,
     draw(g) {
@@ -277,6 +280,7 @@ LW.LANDMARKS = [
     draw(g) { g.r(10, 34, 50, 22); g.d(35, 34, 18, 16); g.d(18, 38, 8, 6); g.d(52, 38, 8, 6); for (const x of [3, 66]) { g.r(x, 6, 3, 50); g.p([x - 0.5, 7, x + 3.5, 7, x + 1.5, 0]); } g.L(); for (let x = 22; x < 50; x += 5) g.r(x, 28, 2, 3); } },
   // ---------------------------------------------------------------- Asia
   { id: 'fuji', name: 'MOUNT FUJI', city: 'JAPAN', country: 'Japan', themes: ['country', 'train'], w: 110, h: 52,
+    colors: { body: '#6a78a8', light: '#ffffff' },
     draw(g) { g.p([0, 52, 44, 4, 66, 4, 110, 52]); g.L(); g.p([40, 10, 44, 4, 66, 4, 70, 10, 64, 16, 58, 11, 52, 17, 46, 12]); } },
   // Tokyo Skytree, lit pale blue at night: a very slim white lattice tower tapering from a
   // triangular base, the big Tembo Deck at ~55% height, the smaller Tembo Galleria ring
@@ -303,11 +307,30 @@ LW.LANDMARKS = [
     } },
   { id: 'lotte', name: 'LOTTE WORLD TOWER', city: 'SEOUL', country: 'South Korea', themes: ['avenue'], w: 26, h: 112,
     draw(g) { g.p([2, 112, 24, 112, 18, 24, 14, 0, 12, 0, 8, 24]); g.L(); for (let y = 30; y < 108; y += 6) { const s = (112 - y) * 0.08; g.r(5 + s * 0.4, y, 16 - s * 0.8, 1); } } },
+  // Taj Mahal: white marble mausoleum with chamfered corners, the great pointed iwan, two
+  // storeys of side arches, four domed kiosks, the onion dome with its gilded finial, and the
+  // four minarets with balconies on the plinth.
   { id: 'tajmahal', name: 'TAJ MAHAL', city: 'AGRA', country: 'India', themes: ['train', 'sunset'], w: 84, h: 62,
+    paint: true, flat: true,
     draw(g) {
-      g.r(14, 34, 56, 28); g.d(42, 34, 13, 16); g.p([41, 18, 43, 18, 42, 8]); g.d(24, 34, 5, 5); g.d(60, 34, 5, 5);
-      for (const x of [3, 79]) { g.r(x, 22, 3, 40); g.d(x + 1.5, 22, 3, 3); }
-      g.L(); g.p([36, 62, 36, 44, 42, 38, 48, 44, 48, 62]); g.r(20, 42, 4, 8); g.r(60, 42, 4, 8);
+      const m = '#f2eee6', msh = '#d2cabe', mdk = '#7a6a5e', gold = '#d8b060';
+      const pointed = (x0, x1, spring, apex, bottom) => { const c = (x0 + x1) / 2; g.p([x0, bottom, x0, spring, x0 + (x1 - x0) * 0.2, spring - (spring - apex) * 0.6, c, apex, x1 - (x1 - x0) * 0.2, spring - (spring - apex) * 0.6, x1, spring, x1, bottom]); };
+      g.F('#c8bca8'); g.r(0, 56, 84, 6); g.F('#e6ded0'); g.r(0, 56, 84, 2);
+      for (const x of [4, 76]) {
+        g.F(m); g.p([x, 56, x + 4, 56, x + 3.4, 20, x + 0.6, 20]); g.r(x + 0.4, 17, 3.2, 3); g.d(x + 2, 17.2, 2, 2.2);
+        g.F(msh); g.r(x - 0.5, 44, 5, 1.5); g.r(x - 0.3, 32, 4.6, 1.5); g.r(x, 21, 4, 1.5); g.r(x + 2.6, 22, 1, 34);
+        g.F(gold); g.r(x + 1.6, 12.5, 0.8, 3);
+      }
+      g.F(m); g.p([20, 56, 20, 38, 23, 34, 61, 34, 64, 38, 64, 56]);
+      g.F(msh); g.p([61, 34, 64, 38, 64, 56, 61, 56]); g.r(35, 35, 14, 21);
+      g.F(mdk); pointed(37, 47, 43, 37, 56);
+      for (const x of [24, 55]) { pointed(x, x + 5, 40, 37.5, 45); pointed(x, x + 5, 50, 47.5, 55); }
+      g.F(m); for (const x of [23, 55]) { g.r(x, 29, 6, 5); g.d(x + 3, 29.2, 3.6, 3.5); }
+      g.F(gold); g.r(25.6, 24, 0.8, 2.4); g.r(57.6, 24, 0.8, 2.4);
+      g.F(m); g.r(33, 28, 18, 6);
+      g.F(msh); g.e(42, 21, 11, 10); g.F(m); g.e(40.6, 20.6, 9.6, 9.6); g.p([35, 16, 49, 16, 42, 6]);
+      g.F(msh); g.r(33, 32, 18, 2);
+      g.F(gold); g.r(41.6, 0.5, 0.8, 6.5); g.c(42, 3.5, 1);
     } },
   // Gateway of India (proportions from a photo): the tall central block with its inscription
   // panel and row of brackets, flanked by two towers with domed turrets and the flagpole
@@ -349,11 +372,29 @@ LW.LANDMARKS = [
       g.X(); pointed(30.2, 42.2, 40.8, 34.6, 52);
       g.F('#8a8a8a'); g.r(35.6, 0, 0.8, 14);                // flagpole
     } },
+  // Wat Arun: the central prang rising from its terraces, studded with coloured porcelain,
+  // two satellite prangs, and the spire on top.
   { id: 'watarun', name: 'WAT ARUN', city: 'BANGKOK', country: 'Thailand', themes: ['train', 'sunset'], w: 60, h: 84,
-    draw(g) { g.p([4, 84, 22, 40, 26, 14, 28, 2, 30, 2, 32, 14, 36, 40, 56, 84]); for (const x of [8, 52]) g.p([x - 5, 84, x, 58, x + 5, 84]); g.L(); for (let y = 46; y < 82; y += 8) g.r(23 - (y - 46) * 0.3, y, 14 + (y - 46) * 0.6, 1); } },
+    paint: true, flat: true,
+    draw(g) {
+      const pc = '#dcd4c6', sh = '#b8ae9e', or = '#d88a50', bl = '#5a86c0', gold = '#e8c060';
+      for (const x of [7, 53]) { g.F(pc); g.p([x - 5, 76, x + 5, 76, x + 1.5, 52, x - 1.5, 52]); g.r(x - 0.5, 44, 1, 9); g.F(sh); g.p([x, 76, x + 5, 76, x + 1.5, 52, x, 52]); }
+      g.F(pc); g.r(4, 76, 52, 8); g.r(10, 66, 40, 10); g.r(16, 57, 28, 9);
+      g.p([18, 58, 42, 58, 34, 24, 31, 10, 29, 10, 26, 24]); g.r(29.4, 0, 1.2, 11);
+      g.F(sh); g.p([30, 58, 42, 58, 34, 24, 31, 10, 30, 10]); g.r(4, 82, 52, 2); g.r(10, 74, 40, 2); g.r(16, 64, 28, 2);
+      g.F('#8a7a6a'); g.r(28.5, 58, 3, 26);
+      for (let y = 26; y < 57; y += 5) { const f = (y - 10) / 48, hw = 1 + f * 11; g.F(sh); g.r(30 - hw, y, hw * 2, 0.8); }
+      let k = 0; for (let y = 28; y < 80; y += 4) for (let x = 6; x < 54; x += 5) {
+        const f = y < 58 ? (y - 10) / 48 * 11 + 1 : y < 66 ? 14 : y < 76 ? 20 : 26;
+        if (Math.abs(x - 30) < f - 1) { g.F([or, bl, gold][k++ % 3]); g.r(x + (y % 8 ? 0 : 2), y, 1, 1); }
+      }
+      g.F(gold); g.r(29.4, 0, 1.2, 2); g.r(27.6, 3, 4.8, 0.8);
+    } },
   { id: 'halong', name: 'HA LONG BAY', city: 'VIETNAM', country: 'Vietnam', themes: ['country', 'train'], w: 96, h: 46,
+    colors: { body: '#4e7a5a', light: '#8ac0d0' },
     draw(g) { g.p([0, 46, 4, 18, 10, 10, 18, 16, 20, 46]); g.p([24, 46, 28, 4, 36, 0, 42, 8, 44, 46]); g.p([50, 46, 54, 22, 60, 16, 66, 24, 66, 46]); g.p([72, 46, 76, 12, 84, 10, 90, 20, 92, 46]); g.L(); g.r(0, 44, 96, 2); } },
   { id: 'mayon', name: 'MAYON VOLCANO', city: 'ALBAY', country: 'Philippines', themes: ['country'], w: 96, h: 54,
+    colors: { body: '#6a7a5e', light: '#e0e0d8' },
     draw(g) { g.p([0, 54, 44, 8, 52, 8, 96, 54]); g.c(50, 4, 3); g.c(55, 2, 2); g.L(); g.p([42, 12, 44, 8, 52, 8, 54, 12, 48, 15]); } },
   { id: 'petronas', name: 'PETRONAS TOWERS', city: 'KUALA LUMPUR', country: 'Malaysia', themes: ['avenue'], w: 44, h: 100,
     draw(g) { for (const x of [4, 28]) { g.r(x, 30, 12, 70); g.r(x + 1, 18, 10, 14); g.r(x + 3, 8, 6, 12); g.r(x + 5.5, 0, 1, 10); } g.r(16, 52, 12, 3); g.L(); for (let y = 34; y < 98; y += 5) { g.r(6, y, 8, 1); g.r(30, y, 8, 1); } } },
@@ -362,27 +403,66 @@ LW.LANDMARKS = [
   { id: 'pearl', name: 'ORIENTAL PEARL TOWER', city: 'SHANGHAI', country: 'China', themes: ['avenue'], w: 34, h: 104,
     draw(g) { g.p([4, 104, 15, 70, 19, 70, 30, 104]); g.r(15, 14, 4, 60); g.c(17, 74, 10); g.c(17, 38, 7); g.c(17, 18, 4); g.r(16.5, 0, 1, 16); g.L(); g.r(11, 72, 4, 2); g.r(13, 36, 3, 2); } },
   { id: 'greatwall', name: 'GREAT WALL', city: 'CHINA', country: 'China', themes: ['train', 'country'], w: 120, h: 40,
+    colors: { body: '#a89a7a', light: '#e0d8c0' },
     draw(g) { g.p([0, 40, 0, 30, 30, 16, 60, 26, 90, 10, 120, 22, 120, 40]); for (const [x, y] of [[28, 8], [88, 2]]) g.r(x, y, 10, 12); for (let x = 2; x < 118; x += 6) g.r(x, 12 + Math.abs(60 - x) * 0.1, 3, 2); g.L(); g.r(31, 12, 4, 4); g.r(91, 6, 4, 4); } },
   { id: 'marinabay', name: 'MARINA BAY SANDS', city: 'SINGAPORE', country: 'Singapore', themes: ['avenue'], w: 70, h: 62,
     draw(g) { for (const x of [6, 28, 50]) g.r(x, 10, 14, 52); g.p([0, 8, 70, 4, 72, 10, 0, 12]); g.L(); for (let y = 16; y < 60; y += 5) for (const x of [8, 30, 52]) g.r(x, y, 10, 1); } },
   // ---------------------------------------------------------------- Africa
   { id: 'tablemtn', name: 'TABLE MOUNTAIN', city: 'CAPE TOWN', country: 'South Africa', themes: ['country', 'train'], w: 110, h: 42,
+    colors: { body: '#7e7a6a', light: '#f6f6f2' },
     draw(g) { g.p([0, 42, 12, 10, 18, 6, 88, 6, 96, 14, 110, 42]); g.L(); g.r(18, 6, 70, 2); } },
   { id: 'mtkenya', name: 'MOUNT KENYA', city: 'KENYA', country: 'Kenya', themes: ['country'], w: 90, h: 56,
+    colors: { body: '#5e6a78', light: '#ffffff' },
     draw(g) { g.p([0, 56, 30, 22, 38, 14, 42, 4, 46, 12, 50, 2, 56, 18, 66, 26, 90, 56]); g.L(); g.p([38, 14, 42, 4, 46, 12, 50, 2, 54, 14, 48, 18, 44, 14, 40, 18]); } },
   { id: 'kicc', name: 'KICC TOWER', city: 'NAIROBI', country: 'Kenya', themes: ['avenue'], w: 50, h: 76,
     draw(g) { g.r(10, 18, 16, 58); g.p([6, 20, 30, 20, 26, 12, 10, 12]); g.p([12, 12, 24, 12, 18, 4]); g.p([30, 76, 38, 56, 48, 76]); g.L(); for (let y = 24; y < 72; y += 4) g.r(12, y, 12, 1); } },
   { id: 'accra', name: 'INDEPENDENCE ARCH', city: 'ACCRA', country: 'Ghana', themes: ['train', 'street'], w: 56, h: 44,
     colors: { body: '#e8e4dc', light: '#3a3a3a' },
     draw(g) { g.r(2, 12, 52, 32); g.r(14, 4, 28, 10); g.X(); for (const x of [8, 22, 36]) g.p([x, 44, x, 26, x + 6, 18, x + 12, 26, x + 12, 44]); g.L(); g.p([28, 5, 29.5, 8, 33, 8, 30.5, 10, 31.5, 13, 28, 11, 24.5, 13, 25.5, 10, 23, 8, 26.5, 8]); } },
+  // Hassan II Mosque: the cream minaret banded and panelled in green zellij tiles with its
+  // domed lantern and golden finial, and the prayer hall under green-tiled roofs.
   { id: 'hassan2', name: 'HASSAN II MOSQUE', city: 'CASABLANCA', country: 'Morocco', themes: ['train', 'sunset'], w: 70, h: 104,
-    draw(g) { g.r(26, 74, 44, 30); g.r(2, 14, 16, 90); g.r(4, 6, 12, 10); g.r(9, 0, 2, 7); g.L(); for (let y = 22; y < 100; y += 10) g.r(6, y, 8, 5); for (let x = 30; x < 68; x += 7) g.r(x, 82, 3, 8); } },
+    paint: true, flat: true,
+    draw(g) {
+      const cr = '#ece2cc', sh = '#c8bca4', gr = '#2e8a6e', grDk = '#1e6a52', dk = '#5a4e40', gold = '#d8b060';
+      const pointed = (x0, x1, spring, apex, bottom) => { const c = (x0 + x1) / 2; g.p([x0, bottom, x0, spring, c, apex, x1, spring, x1, bottom]); };
+      g.F(cr); g.r(24, 74, 46, 30); g.F(gr); g.p([22, 75, 72, 75, 67, 67, 27, 67]); g.F(grDk); g.p([47, 67, 67, 67, 72, 75, 47, 75]);
+      g.F(gr); g.p([36, 68, 58, 68, 55, 63, 39, 63]);
+      g.F(dk); for (let x = 27; x < 68; x += 5) pointed(x, x + 3, 84, 81, 96);
+      g.F(sh); g.r(24, 100, 46, 4);
+      g.F(cr); g.r(2, 14, 16, 90); g.F(sh); g.r(14, 14, 4, 90);
+      g.F(gr); for (const y of [24, 46, 68, 90]) g.r(2, y, 16, 1.6);
+      for (const y of [28, 50, 72]) { pointed(5, 15, y + 6, y + 1, y + 14); }
+      g.F(grDk); for (const y of [28, 50, 72]) { g.r(7, y + 7, 6, 6); }
+      g.F(cr); g.r(2, 12, 16, 2); for (let x = 2; x < 18; x += 3) g.r(x, 10.5, 1.6, 2);
+      g.F(cr); g.r(5, 4.5, 10, 7); g.F(gr); g.d(10, 4.8, 5, 3); g.r(6.5, 6.5, 7, 1);
+      g.F(gold); g.r(9.6, 0, 0.8, 3); g.c(10, 1.5, 0.9);
+    } },
   { id: 'lagostheatre', name: 'NATIONAL THEATRE', city: 'LAGOS', country: 'Nigeria', themes: ['train'], w: 80, h: 32,
     draw(g) { g.p([0, 32, 6, 14, 20, 6, 60, 6, 74, 14, 80, 32]); g.p([16, 8, 64, 8, 58, 2, 22, 2]); g.L(); for (let x = 10; x < 72; x += 6) g.r(x, 20, 3, 6); } },
   { id: 'dakar', name: 'AFRICAN RENAISSANCE MONUMENT', city: 'DAKAR', country: 'Senegal', themes: ['train', 'sunset'], w: 50, h: 84,
+    colors: { body: '#6e5c4c', light: '#b08860' },
     draw(g) { g.p([0, 84, 14, 60, 36, 60, 50, 84]); g.p([16, 62, 22, 22, 28, 22, 32, 62]); g.c(25, 18, 4); g.p([26, 26, 40, 6, 42, 8, 30, 30]); g.c(41, 5, 2); g.p([20, 34, 10, 50, 12, 52, 22, 40]); } },
+  // Pyramids of Giza with the Sphinx: lit and shaded faces, stone courses, the surviving
+  // casing cap on Khafre's pyramid and the small queens' pyramid in front.
   { id: 'pyramids', name: 'PYRAMIDS OF GIZA', city: 'CAIRO', country: 'Egypt', themes: ['train', 'sunset'], w: 110, h: 48,
-    draw(g) { g.p([0, 48, 32, 10, 64, 48]); g.p([42, 48, 76, 4, 110, 48]); g.L(); g.p([32, 10, 64, 48, 58, 48]); g.p([76, 4, 110, 48, 104, 48]); } },
+    paint: true, flat: true,
+    draw(g) {
+      const lit = '#ecc890', sh = '#b08850', cLit = '#cfa468', cSh = '#94703e';
+      const pyr = (x0, ax, ay, x1, split) => {
+        g.F(lit); g.p([x0, 48, ax, ay, split, 48]); g.F(sh); g.p([ax, ay, x1, 48, split, 48]);
+        for (let y = ay + 3; y < 47; y += 3) {
+          const f = (y - ay) / (48 - ay), l = ax + (x0 - ax) * f, sp = ax + (split - ax) * f, r = ax + (x1 - ax) * f;
+          g.F(cLit); g.r(l + 0.5, y, sp - l - 0.5, 0.7); g.F(cSh); g.r(sp, y, r - sp - 0.5, 0.7);
+        }
+      };
+      pyr(0, 32, 10, 64, 40);
+      pyr(42, 76, 4, 110, 84);
+      g.F('#f2dca8'); g.p([76, 4, 71.6, 10, 79, 10.6, 81.4, 10]);
+      pyr(86, 94, 38, 102, 96);
+      g.F('#d8b070'); g.r(6, 43, 12, 5); g.r(16, 38.5, 4.5, 5.5); g.r(18, 46, 5, 2);
+      g.F(sh); g.r(16, 40, 1, 4); g.r(6, 46, 12, 2); g.F('#7a5a34'); g.r(19.5, 40.5, 0.8, 1);
+    } },
   // ---------------------------------------------------------------- the Americas
   // Willis Tower: black bundled tubes stepping back, with its two white-tipped antennas.
   { id: 'willis', name: 'WILLIS TOWER', city: 'CHICAGO', country: 'USA', themes: ['avenue'], w: 30, h: 114,
@@ -405,15 +485,45 @@ LW.LANDMARKS = [
       g.D(); g.r(16.5, 56, 1, 28); g.r(16.5, 86, 1, 18); g.r(4, 28, 26, 1);
       g.L(); for (let x = 5; x < 30; x += 3) g.r(x, 26, 1, 1); g.r(16.5, 0, 1, 1);
     } },
+  // Statue of Liberty: the copper-green figure (torch raised, tablet held, seven-ray crown)
+  // standing on the granite pedestal and the star-shaped fort, about half and half.
   { id: 'liberty', name: 'STATUE OF LIBERTY', city: 'NEW YORK', country: 'USA', themes: ['sunset'], w: 30, h: 92,
-    draw(g) { g.p([4, 92, 26, 92, 22, 64, 8, 64]); g.p([9, 64, 21, 64, 18, 26, 12, 26]); g.c(15, 22, 4); g.p([11, 19, 15, 13, 19, 19]); g.p([18, 30, 22, 8, 24, 8, 21, 32]); g.L(); g.c(23, 5, 2.5); g.r(10, 72, 10, 2); } },
-  { id: 'goldengate', name: 'GOLDEN GATE BRIDGE', city: 'SAN FRANCISCO', country: 'USA', themes: ['train', 'sunset'], w: 130, h: 64,
+    paint: true, flat: true,
     draw(g) {
-      for (const x of [30, 96]) { g.r(x, 0, 6, 64); g.r(x - 1, 14, 8, 2); g.r(x - 1, 30, 8, 2); }
-      g.r(0, 46, 130, 4);
-      // main cable: high at the towers, sagging to the deck in the middle and at the ends
-      for (let x = 0; x <= 130; x += 2) { const s = x < 33 ? 2 + (1 - x / 33) * 44 : x < 99 ? 42 - Math.pow((x - 66) / 33, 2) * 40 : 2 + ((x - 99) / 31) * 44; g.r(x, s, 2, 2); }
-      g.L(); for (let x = 4; x < 128; x += 6) g.r(x, 47, 2, 1);
+      const stone = '#cfc4b0', stoneSh = '#ab9f8a', cu = '#78b8a0', cuSh = '#57917c', cuDk = '#3e6e5e';
+      g.F('#8a8478'); g.r(0, 86, 30, 6); g.F('#9c9484'); g.p([2, 86, 28, 86, 26, 82, 4, 82]);
+      g.F(stone); g.p([6, 82, 24, 82, 23, 60, 7, 60]); g.r(5, 57, 20, 4); g.r(6, 55, 18, 2);
+      g.F(stoneSh); g.p([15, 82, 24, 82, 23, 60, 15, 60]); g.r(15, 57, 10, 4);
+      g.F('#6a6052'); g.r(11, 65, 2, 7); g.r(17, 65, 2, 7); g.r(7, 62, 16, 1); g.r(7, 76, 16, 1);
+      g.F(cu); g.p([10, 55, 20, 55, 19, 34, 18, 28, 12, 28, 11, 34]); g.r(11, 25, 8, 5); g.c(15, 21, 3.2);
+      for (const a of [-1.1, -0.55, 0, 0.55, 1.1]) {
+        const sx = Math.sin(a), cy = Math.cos(a);
+        g.p([15 + sx * 3 - cy * 0.9, 21 - cy * 3 - sx * 0.9, 15 + sx * 7.5, 21 - cy * 7.5, 15 + sx * 3 + cy * 0.9, 21 - cy * 3 + sx * 0.9]);
+      }
+      g.p([17, 26, 19.5, 26, 22, 6, 20, 6]);
+      g.F(cuSh); g.p([16, 55, 20, 55, 19, 34, 18, 28, 16.5, 28]); g.p([9, 30, 13, 29, 13.5, 38, 9.5, 39]); g.r(15.6, 20, 1.2, 3);
+      g.F(cuDk); g.r(13, 40, 0.8, 14); g.r(15.5, 38, 0.8, 16); g.r(18, 42, 0.8, 12);
+      g.F('#c8a050'); g.r(19.5, 4, 3, 2.5); g.F('#ffd04a'); g.p([19.8, 4.2, 22.4, 4.2, 21.2, 0]);
+    } },
+  // Golden Gate Bridge in International Orange: art-deco towers (two legs with stacked
+  // portals), the sagging main cables with suspenders, the trussed deck and the piers.
+  { id: 'goldengate', name: 'GOLDEN GATE BRIDGE', city: 'SAN FRANCISCO', country: 'USA', themes: ['train', 'sunset'], w: 130, h: 64,
+    paint: true, flat: true,
+    draw(g) {
+      const o = '#c84a2a', osh = '#98321c', olit = '#f07a4a';
+      const cable = x => x < 33 ? 2 + (1 - x / 33) * 44 : x < 99 ? 42 - Math.pow((x - 66) / 33, 2) * 40 : 2 + ((x - 99) / 31) * 44;
+      g.F(osh); for (let x = 2; x < 130; x += 4) { if (Math.abs(x - 33) < 4 || Math.abs(x - 99) < 4) continue; const y = cable(x) + 1.5; if (y < 46) g.r(x, y, 0.8, 46 - y); }
+      g.F('#8a7a70'); for (const x of [30, 96]) g.r(x - 1, 56, 8, 8);
+      for (const x of [30, 96]) {
+        g.F(o); g.r(x, 0, 2, 58); g.r(x + 4, 0, 2, 58); g.r(x, 0, 6, 2);
+        for (const y of [11, 22, 33, 52]) g.r(x, y, 6, 1.6);
+        g.F(olit); g.r(x, 0, 0.8, 58); g.r(x + 4, 0, 0.8, 58);
+        g.F(osh); g.r(x + 1.4, 2, 0.6, 56); g.r(x + 5.4, 2, 0.6, 56);
+      }
+      g.F(o); g.r(0, 45, 130, 2.4); g.F(osh); g.r(0, 47.4, 130, 2);
+      g.X(); for (let x = 1; x < 130; x += 3) g.r(x, 47.8, 1.4, 1.2);
+      g.F(o); for (let x = 0; x <= 130; x += 1) g.r(x, cable(x), 1.2, 1.6);
+      g.F(olit); g.r(0, 45, 130, 0.8);
     } },
   { id: 'cntower', name: 'CN TOWER', city: 'TORONTO', country: 'Canada', themes: ['avenue'], w: 26, h: 114,
     draw(g) { g.p([6, 114, 20, 114, 14, 42, 12, 42]); g.e(13, 40, 8, 5); g.r(12, 14, 2, 28); g.e(13, 22, 3, 2); g.r(12.5, 0, 1, 16); g.L(); g.r(6, 39, 14, 1); } },
@@ -422,10 +532,26 @@ LW.LANDMARKS = [
   { id: 'angel', name: 'ANGEL OF INDEPENDENCE', city: 'MEXICO CITY', country: 'Mexico', themes: ['sunset', 'street'], w: 24, h: 94,
     colors: { body: '#d8d0c4', light: '#e8c060' },
     draw(g) { g.r(2, 78, 20, 16); g.r(8, 20, 8, 60); g.r(6, 16, 12, 5); g.c(12, 10, 3); g.p([9, 10, 2, 4, 8, 8]); g.p([15, 10, 22, 4, 16, 8]); g.L(); for (let y = 28; y < 76; y += 8) g.r(9, y, 6, 1); } },
+  // El Capitolio: long white limestone wings, the columned portico at the top of the great
+  // stairway, the colonnaded drum and the grey dome with its lantern.
   { id: 'capitolio', name: 'EL CAPITOLIO', city: 'HAVANA', country: 'Cuba', themes: ['sunset', 'street'], w: 90, h: 66,
-    colors: { body: '#e0d8c8', light: '#f8f2e4' },
-    draw(g) { g.r(2, 44, 86, 22); g.r(34, 30, 22, 16); g.d(45, 30, 10, 16); g.r(44, 6, 2, 9); g.r(43, 4, 4, 3); g.L(); for (let x = 6; x < 86; x += 6) g.r(x, 50, 2, 10); g.r(39, 36, 12, 1); } },
+    paint: true, flat: true,
+    draw(g) {
+      const st = '#ece6d8', sh = '#c8c0b0', dk = '#6a6258', dome = '#d4d0c8';
+      g.F(st); g.r(2, 44, 86, 22); g.F(sh); g.r(2, 62, 86, 4); g.r(2, 44, 86, 1.4);
+      g.F(dk); for (let x = 6; x < 86; x += 5) if (x < 28 || x > 60) { g.r(x, 48, 2, 5); g.r(x, 55, 2, 5); }
+      g.F(st); g.r(30, 38, 30, 24); g.p([29, 39, 61, 39, 45, 32]);
+      g.F(sh); g.p([33, 38, 57, 38, 45, 34]);
+      g.F(dk); for (let i = 0; i < 7; i++) g.r(32.4 + i * 4.2, 42, 2, 14);
+      g.F(sh); g.r(28, 58, 34, 8); g.F(st); for (let y = 59; y < 66; y += 2) g.r(28, y, 34, 1);
+      g.F(st); g.r(34, 24, 22, 10); g.F(dk); for (let i = 0; i < 7; i++) g.r(35.4 + i * 3, 26, 1.4, 6);
+      g.F(sh); g.d(45, 24.5, 11, 13); g.F(dome); g.d(43.8, 24.5, 9.8, 12.4);
+      g.F(sh); for (const x of [39, 45]) g.r(x, 13, 0.8, 11);
+      g.F(st); g.r(42.5, 8, 5, 4); g.d(45, 8.2, 2.6, 2.2); g.r(44.5, 2, 1, 5);
+      g.F('#d8b060'); g.r(44.5, 1, 1, 1.5);
+    } },
   { id: 'arenal', name: 'ARENAL VOLCANO', city: 'COSTA RICA', country: 'Costa Rica', themes: ['country'], w: 90, h: 52,
+    colors: { body: '#4e6e4a', light: '#c8c8c0' },
     draw(g) { g.p([0, 52, 40, 6, 48, 4, 90, 52]); g.c(46, 2, 2); g.c(51, 0, 1.5); } },
   // Christ the Redeemer on Corcovado, in real colours: the pale soapstone statue (arm span
   // about equal to its height, a slim robed column) on its pedestal, crowning the forested
@@ -454,24 +580,60 @@ LW.LANDMARKS = [
   { id: 'obelisco', name: 'OBELISCO', city: 'BUENOS AIRES', country: 'Argentina', themes: ['sunset', 'street'], w: 14, h: 94,
     colors: { body: '#ece8e0', light: '#a8b8c8' },
     draw(g) { g.p([2, 94, 12, 94, 10, 8, 7, 0, 4, 8]); g.L(); g.r(6, 30, 2, 3); } },
+  // Moai on their ahu (Ahu Tongariki): grey volcanic stone, heavy brows over deep eyes, long
+  // noses, ears and carved arms; one still wears its red pukao topknot.
   { id: 'moai', name: 'MOAI', city: 'RAPA NUI', country: 'Chile', themes: ['country', 'sunset'], w: 60, h: 36,
-    draw(g) { for (const x of [4, 24, 44]) { g.r(x, 6, 12, 30); g.r(x - 1, 4, 14, 4); g.r(x + 9, 14, 4, 6); } g.r(0, 34, 60, 2); g.L(); for (const x of [4, 24, 44]) g.r(x + 2, 12, 6, 1); } },
+    paint: true, flat: true,
+    draw(g) {
+      const s = '#6e645a', sh = '#544a42', dk = '#2e2824', lit = '#8a8074';
+      g.F('#8a8070'); g.r(0, 30, 60, 6); g.F('#6a6256'); g.r(0, 34, 60, 2); for (let x = 3; x < 60; x += 7) g.r(x, 31, 1, 3);
+      [[4, 1], [18, 3], [32, 0], [46, 2]].forEach(([x, dy], i) => {
+        g.F(s); g.r(x, 16 + dy, 10, 14 - dy); g.r(x + 1, 3 + dy, 8, 14);
+        g.F(sh); g.r(x, 6 + dy, 1.2, 6); g.r(x + 8.8, 6 + dy, 1.2, 6); g.r(x + 7, 3 + dy, 2, 27 - dy); g.r(x + 1.4, 20 + dy, 1, 8); g.r(x + 7.6, 20 + dy, 1, 8);
+        g.F(dk); g.r(x + 1, 8 + dy, 8, 1.6); g.r(x + 3, 15 + dy, 4, 1);
+        g.F(lit); g.r(x + 4, 9.6 + dy, 2, 5); g.r(x + 1, 3 + dy, 6, 1);
+        if (i === 1) { g.F('#9a4a3a'); g.r(x + 1.5, dy, 7, 3.2); g.F('#7a3428'); g.r(x + 6.5, dy, 2, 3.2); }
+      });
+    } },
   { id: 'cartagena', name: 'CLOCK TOWER GATE', city: 'CARTAGENA', country: 'Colombia', themes: ['sunset', 'street'], w: 50, h: 66,
     colors: { body: '#d8b060', light: '#f8f0dc' },
     draw(g) { g.r(2, 40, 46, 26); g.r(16, 14, 18, 28); g.r(19, 4, 12, 12); g.d(25, 4, 6, 4); g.X(); for (const x of [6, 21, 36]) g.p([x, 66, x, 52, x + 4, 48, x + 8, 52, x + 8, 66]); g.L(); g.c(25, 24, 4); } },
   { id: 'machupicchu', name: 'MACHU PICCHU', city: 'CUSCO', country: 'Peru', themes: ['country'], w: 90, h: 64,
+    colors: { body: '#4e7a4a', light: '#d0c8b4' },
     draw(g) { g.p([0, 64, 20, 44, 40, 40, 52, 30, 60, 6, 66, 2, 72, 10, 76, 30, 90, 64]); g.L(); for (let i = 0; i < 5; i++) g.r(16 + i * 4, 48 + i * 3, 26 - i * 2, 1); } },
-  // ---------------------------------------------------------------- Oceania
+  // Sydney Opera House: white tiled shells in two groups (Concert Hall, Joan Sutherland
+  // Theatre) plus the little restaurant shell, glass walls under their mouths, on the podium.
   { id: 'opera', name: 'SYDNEY OPERA HOUSE', city: 'SYDNEY', country: 'Australia', themes: ['sunset', 'avenue'], w: 96, h: 40,
+    paint: true, flat: true,
     draw(g) {
-      g.r(0, 32, 96, 8);
-      for (const [x, h, w] of [[6, 18, 18], [22, 26, 20], [40, 30, 22], [60, 22, 18], [74, 16, 14]]) g.p([x, 33, x + w * 0.2, 33 - h, x + w, 33]);
-      g.L(); g.r(4, 36, 88, 1);
+      g.F('#c8a48a'); g.r(0, 30, 96, 10); g.F('#a8846a'); g.r(0, 37, 96, 3); g.F('#e0c8b0'); g.r(0, 30, 96, 1);
+      for (let y = 32; y < 37; y += 2) g.r(2, y, 26 - (y - 32) * 2, 1);
+      const shell = (x0, x1, tx, ty) => {
+        const q = t => [(1 - t) * (1 - t) * tx + 2 * (1 - t) * t * x1 + t * t * x1, (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * ty + t * t * 31];
+        const curve = []; for (let t = 0; t <= 1.001; t += 0.125) curve.push(...q(t));
+        g.F('#f4f2ec'); g.p([x0, 31, tx, ty, ...curve]);
+        const mid = x0 + (x1 - x0) * 0.55, part = []; for (let t = 0.25; t <= 1.001; t += 0.125) part.push(...q(t));
+        g.F('#d6d4cc'); g.p([...part, mid, 31]);
+        g.F('#5a6a7a'); g.p([x0, 31, x0 + 3, 31, x0 + (tx - x0) * 0.3 + 1, 31 - (31 - ty) * 0.3]);
+      };
+      for (const sh of [[8, 26, 6, 16], [16, 36, 14, 8], [26, 46, 24, 3], [38, 52, 37, 12], [54, 68, 52, 15], [62, 78, 60, 9], [72, 86, 70, 14], [87, 95, 85, 22]]) shell(...sh);
     } },
   { id: 'skytower', name: 'SKY TOWER', city: 'AUCKLAND', country: 'New Zealand', themes: ['avenue'], w: 22, h: 100,
     draw(g) { g.p([6, 100, 16, 100, 12, 46, 10, 46]); g.e(11, 42, 7, 6); g.r(10, 14, 2, 26); g.r(10.5, 0, 1, 16); g.L(); g.r(5, 41, 12, 1); } },
   { id: 'taranaki', name: 'MOUNT TARANAKI', city: 'NEW ZEALAND', country: 'New Zealand', themes: ['country'], w: 100, h: 50,
+    colors: { body: '#4e7a5a', light: '#ffffff' },
     draw(g) { g.p([0, 50, 46, 6, 54, 6, 100, 50]); g.L(); g.p([42, 10, 46, 6, 54, 6, 58, 10, 50, 14]); } },
+  // A Fijian island: white sand, a thatched bure with its tall ridge roof, and palms.
   { id: 'fiji', name: 'ISLAND BURE', city: 'FIJI', country: 'Fiji', themes: ['country', 'sunset'], w: 70, h: 42,
-    draw(g) { g.e(35, 42, 34, 8); g.r(20, 26, 16, 10); g.p([16, 28, 28, 16, 40, 28]); for (const [x, h] of [[48, 30], [58, 24]]) { g.p([x, 40, x + 2, 40, x + 4, 40 - h, x + 2, 40 - h]); g.p([x + 3, 40 - h, x - 8, 40 - h + 4, x + 3, 40 - h - 2]); g.p([x + 3, 40 - h, x + 14, 40 - h + 4, x + 3, 40 - h - 2]); } g.L(); g.r(26, 30, 4, 6); } }
+    paint: true, flat: true,
+    draw(g) {
+      g.F('#e8d8a8'); g.e(35, 42, 34, 8); g.F('#5a9a4a'); g.e(32, 38.5, 20, 3);
+      g.F('#c8a070'); g.r(20, 26, 16, 11); g.F('#a8804e'); g.r(32, 26, 4, 11); g.F('#4a3424'); g.r(26, 30, 4, 7);
+      g.F('#9a7448'); g.p([16, 28, 28, 15, 40, 28]); g.F('#7a5a38'); g.p([28, 15, 40, 28, 28, 28]); g.r(27, 13.5, 2, 2.5);
+      for (const [x, h] of [[48, 30], [58, 24]]) {
+        g.F('#8a6a48'); g.p([x, 40, x + 2, 40, x + 4, 40 - h, x + 2, 40 - h]);
+        g.F('#3e8a4a'); g.p([x + 3, 40 - h, x - 8, 40 - h + 4, x + 3, 40 - h - 2]); g.p([x + 3, 40 - h, x + 14, 40 - h + 4, x + 3, 40 - h - 2]);
+        g.F('#2a6a38'); g.p([x + 3, 40 - h, x - 4, 40 - h + 6, x + 3, 40 - h + 1]); g.p([x + 3, 40 - h, x + 10, 40 - h + 6, x + 3, 40 - h + 1]);
+      }
+    } }
 ];
