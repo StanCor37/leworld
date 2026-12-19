@@ -94,22 +94,16 @@
   }
 
   // ---------------------------------------------------------------- drawing
-  // Labels are drawn after the background haze (crisp and readable), and only while the
-  // landmark is near the middle of the screen, fading out towards the edges.
+  // Each label is pinned to its landmark and scrolls with it. Labels are drawn after the
+  // background haze so they stay crisp. align: 'center' (above the landmark) or 'left'
+  // (beside the top of a very tall one).
   let pending = [];
-  function label(ctx, lm, cx, y, color) { pending.push({ lm, cx, y, color }); }
+  function label(ctx, lm, x, y, color, align) { pending.push({ lm, x, y, color, align: align || 'center' }); }
   function drawLabels(ctx) {
-    for (let { lm, cx, y, color } of pending) {
-      const edge = Math.abs(cx - LW.VIEW_W / 2) / (LW.VIEW_W / 2);
-      const a = Math.max(0, Math.min(1, (0.8 - edge) * 4));
-      if (a <= 0) continue;
-      const ly = Math.max(LW.HUD_H + 3, Math.round(y));
-      const half = Math.ceil(LW.Font.width(lm.name) / 2) + 3;          // keep long names on screen
-      cx = Math.max(half, Math.min(LW.VIEW_W - half, cx));
-      ctx.globalAlpha = a;
-      LW.Font.draw(ctx, lm.name, Math.round(cx), ly, { color, align: 'center', outline: '#1a1423' });
-      LW.Font.draw(ctx, lm.city, Math.round(cx), ly + 9, { color: '#c9cad6', align: 'center', font: 'small', outline: '#1a1423' });
-      ctx.globalAlpha = 1;
+    for (const { lm, x, y, color, align } of pending) {
+      const o = { color, align, outline: '#1a1423' };
+      LW.Font.draw(ctx, lm.name, Math.round(x), Math.round(y), o);
+      LW.Font.draw(ctx, lm.city, Math.round(x), Math.round(y) + 9, Object.assign({}, o, { color: '#c9cad6', font: 'small' }));
     }
     pending = [];
   }
@@ -139,9 +133,9 @@
       const base = st.horizon != null ? st.horizon + Math.round(lm.h * 0.25) : st.base;
       const top = base - lm.h;
       ctx.drawImage(img, sx - Math.round(lm.w / 2), top);
-      // tall landmarks reach the HUD: put their label beside them instead of on top
-      if (top - 19 < LW.HUD_H + 3) label(ctx, lm, sx + Math.round(lm.w / 2) + Math.ceil(LW.Font.width(lm.name) / 2) + 6, top + 26, st.label);
-      else label(ctx, lm, sx, top - 19, st.label);
+      // label just above the landmark; very tall ones (reaching the HUD) get it beside their top
+      if (top - 19 >= LW.HUD_H + 3) label(ctx, lm, sx, top - 19, st.label);
+      else label(ctx, lm, sx + Math.round(lm.w / 2) + 4, Math.max(LW.HUD_H + 3, top + 12), st.label, 'left');
     }
   }
 
