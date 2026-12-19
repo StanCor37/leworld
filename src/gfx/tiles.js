@@ -88,7 +88,32 @@
         px(ctx, 0, 0, th.a, T, 4); px(ctx, 0, 4, th.b, T, 1); px(ctx, 0, 5, th.c, T, 1);
         px(ctx, 0, 0, '#ffffff', T, 1); px(ctx, 7, 1, th.b, 1, 3); px(ctx, 15, 1, th.b, 1, 3);
       },
-      fill(ctx, th) { bricks(ctx, th, th.d, th.e, th.f, th.f, 0, 4, 4); },
+      // The wall under the pavement. Variants 0-3: plain bricks, a few of them a shade lighter or
+      // darker so the wall isn't one flat pattern. 4-7 are rare details (see streetFillVariant).
+      fill(ctx, th, rnd, variant) {
+        bricks(ctx, th, th.d, th.e, th.f, th.f, 0, 4, 4);
+        const brick = (r, i, c) => {
+          const x = i * 8 - (r % 2) * 4, x0 = Math.max(0, x), x1 = Math.min(T, x + 7);
+          if (x1 > x0) px(ctx, x0, r * 4 + 1, c, x1 - x0, 3);
+        };
+        for (let n = 0; n < 3; n++) brick((rnd() * 4) | 0, (rnd() * 3) | 0, n ? '#8f3328' : '#dd6a52');
+        if (variant === 4) {            // a torn LeMatch poster
+          px(ctx, 3, 2, th.ink, 10, 12); px(ctx, 4, 3, th.k, 8, 10); px(ctx, 4, 3, th.j, 8, 3);
+          px(ctx, 6, 8, th.j, 1, 1); px(ctx, 9, 8, th.j, 1, 1); px(ctx, 6, 9, th.j, 4, 1); px(ctx, 7, 10, th.j, 2, 1);
+          px(ctx, 11, 12, th.e, 1, 1); px(ctx, 10, 12, th.k, 1, 1);
+        } else if (variant === 5) {     // drain grate
+          px(ctx, 3, 5, th.ink, 10, 8); px(ctx, 4, 6, '#3a3340', 8, 6);
+          for (let x = 5; x < 12; x += 2) px(ctx, x, 6, th.ink, 1, 6);
+          px(ctx, 4, 13, '#3f8f8c', 8, 1);
+        } else if (variant === 6) {     // pink graffiti heart
+          const H = th.j;
+          px(ctx, 4, 4, H, 3, 1); px(ctx, 9, 4, H, 3, 1); px(ctx, 3, 5, H, 1, 3); px(ctx, 12, 5, H, 1, 3);
+          px(ctx, 7, 5, H, 2, 1); px(ctx, 4, 8, H, 1, 1); px(ctx, 11, 8, H, 1, 1); px(ctx, 5, 9, H, 1, 1);
+          px(ctx, 10, 9, H, 1, 1); px(ctx, 6, 10, H, 1, 1); px(ctx, 9, 10, H, 1, 1); px(ctx, 7, 11, H, 2, 1);
+        } else if (variant === 7) {     // a crack running down the wall
+          px(ctx, 8, 0, th.f, 1, 3); px(ctx, 7, 3, th.f, 1, 3); px(ctx, 8, 6, th.f, 1, 2); px(ctx, 9, 8, th.f, 1, 3); px(ctx, 8, 11, th.f, 1, 4);
+        }
+      },
       block(ctx, th) {
         px(ctx, 0, 0, th.ink, T, T);
         for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
@@ -245,7 +270,7 @@
     const th = THEMES[theme];
     const c = LW.makeCanvas(T, T);
     const ctx = c.getContext('2d');
-    PAINT[theme][kind](ctx, th, LW.rng(1000 + variant * 97 + kind.length * 13 + theme.length));
+    PAINT[theme][kind](ctx, th, LW.rng(1000 + variant * 97 + kind.length * 13 + theme.length), variant);
     return (cache[key] = c);
   }
 

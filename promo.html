@@ -49,6 +49,9 @@
   nav a { text-decoration: none; }
   nav a:hover { background: var(--acid); }
   nav .play { padding: 3px 8px; border: 1px solid currentColor; }
+  /* bigger invisible tap area (about 48px tall) without changing how the links look */
+  nav a, footer a { position: relative; }
+  nav a::after, footer a::after { content: ''; position: absolute; inset: -14px -6px; }
 
   /* ---------- pixel wipe reveal for headings ---------- */
   .wipe { clip-path: inset(0 100% 0 0); }
@@ -88,12 +91,12 @@
   #lvl .clash .mono { font-size: .62em; }
   /* stretch change: old text wipes out in pixel steps, new text wipes in, staggered */
   #lvl.out .sw { animation: swOut .24s steps(4) forwards; }
-  #lvl.in .sw { animation: swIn .5s steps(8) both; }
+  #lvl.in .sw { animation: swIn .5s steps(5) both; }
   #lvl.in #lvName { animation-delay: .06s; }
   #lvl.in #lvClash { animation-delay: .16s; }
   #lvl.in #lvDesc { animation-delay: .24s; }
-  @keyframes swOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
-  @keyframes swIn { from { clip-path: inset(0 100% 0 0); transform: translateX(-10px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+  @keyframes swOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes swIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   #strip { position: absolute; left: var(--pad); right: var(--pad); bottom: 7vh; z-index: 1; }
   #runCv { width: 100%; height: auto; }
@@ -192,8 +195,8 @@
 </style>
 </head>
 <body>
-<canvas id="drift"></canvas>
-<canvas id="trail"></canvas>
+<canvas id="drift" aria-hidden="true"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
 
 <nav class="label">
   <a href="#run">LeWorld ●</a>
@@ -231,7 +234,7 @@
       </div>
 
       <div id="strip">
-        <canvas id="runCv" width="400" height="96"></canvas>
+        <canvas id="runCv" width="400" height="96" role="img" aria-label="Playable demo: Zoe runs down a city street towards Chloe, past the ex and other men in her way. Click or press F to throw male loneliness, W or the up arrow to jump."></canvas>
         <div class="under label"><span id="kmOut">0 km travelled</span><span id="downOut"></span><span id="playHint"><span class="hl-acid" id="throwHint">Click or F: throw male loneliness</span> · W / ↑: jump <span id="scrollHint">· Scroll to travel <b>↓</b></span></span></div>
       </div>
     </div>
@@ -280,7 +283,7 @@
         <h3 class="disp">Tools charge <span class="serif">the shot.</span></h3>
         <p class="body">Drill, hammer, wrench, saw. Pick up three and Zoe throws <span class="hl">male loneliness</span>, a sulky little ball that writes its own name in the air as it flies.</p>
       </div>
-      <canvas id="shotCv" width="400" height="70"></canvas>
+      <canvas id="shotCv" width="400" height="70" role="img" aria-label="Zoe throws male loneliness: a sulky little ball that writes its own name in the air as it flies."></canvas>
     </div>
   </section>
 
@@ -304,7 +307,7 @@
         <span class="l3"><span class="hl">geographical</span> complication.</span>
         <p class="body">It starts on a dating app. Two people, two continents, one croissant on hold. Every new adventure picks two countries far apart, and the map counts the kilometres. Keep scrolling: the chat plays as you go.</p>
       </div>
-      <canvas id="chatCv" width="320" height="180"></canvas>
+      <canvas id="chatCv" width="320" height="180" role="img" aria-label="The LeMatch dating-app chat between Zoe and Chloe, playing message by message as you scroll."></canvas>
     </div>
   </section>
 
@@ -316,7 +319,7 @@
         <p class="label" style="margin-top:1.4em">Spoiler below. It dissolves in as you scroll.</p>
       </div>
     </div>
-    <canvas id="endCv" width="320" height="120"></canvas>
+    <canvas id="endCv" width="320" height="120" role="img" aria-label="The ending: Zoe reaches Chloe at the café."></canvas>
     <div class="note label"><span>Final card</span><span>Distance travelled: yes</span></div>
   </section>
 
@@ -394,7 +397,7 @@ function ornFrames(kind) {
 const ORNS = [];
 function addOrn(parent, kind, scale, css) {
   const fr = ornFrames(kind), c = document.createElement('canvas');
-  c.width = fr[0].width; c.height = fr[0].height; c.className = 'orn';
+  c.width = fr[0].width; c.height = fr[0].height; c.className = 'orn'; c.setAttribute('aria-hidden', 'true');
   c.style.width = fr[0].width * scale + 'px'; Object.assign(c.style, css);
   parent.appendChild(c);
   ORNS.push({ c, ctx: c.getContext('2d'), fr, ph: Math.random() * 3 });
@@ -416,7 +419,7 @@ function drawOrns(t) {
 const runSec = $('#run'), runCv = $('#runCv'), heroType = $('#heroType'), lvlEl = $('#lvl');
 let rctx, RW = 400; const RH = 96, GY = 86;
 const offA = LW.makeCanvas(400, RH), offB = LW.makeCanvas(400, RH);
-const BLK = 6; let blkThr = [];
+const BLK = 12; let blkThr = [];
 function sizeRun() {
   RW = innerWidth < 700 ? 200 : 400;
   runCv.width = RW; runCv.height = RH; offA.width = offB.width = band.width = RW;
@@ -641,15 +644,15 @@ function drawRun(dt, t, dScroll) {
   updateRun(dt, t, L, curLvl);
   if (trans < 1 && prevLvl != null) {
     // pixel dissolve from the old cast of foes to the new one
-    trans = Math.min(1, trans + dt / 0.7);
+    trans = Math.min(1, trans + dt / 0.9);
     drawActors(offA.getContext('2d'), LEVELS[prevLvl], prevLvl, cam, t);
     drawActors(offB.getContext('2d'), L, curLvl, cam, t);
     rctx.clearRect(0, 0, RW, RH);
     const cols = Math.ceil(RW / BLK);
     for (let i = 0; i < blkThr.length; i++) {
-      const bx = (i % cols) * BLK, by = Math.floor(i / cols) * BLK, th = blkThr[i];
+      // a calm sweep from right to left in chunky blocks, with a slightly ragged edge
+      const bx = (i % cols) * BLK, by = Math.floor(i / cols) * BLK, th = (1 - bx / RW) * 0.8 + blkThr[i] * 0.2;
       rctx.drawImage(th < trans ? offB : offA, bx, by, BLK, BLK, bx, by, BLK, BLK);
-      if (th < trans && th > trans - 0.06 && by > GY - 40 && by < GY) { rctx.fillStyle = (i % 3) ? ACID : BLUE; rctx.fillRect(bx, by, BLK, BLK); }
     }
   } else drawActors(rctx, L, curLvl, cam, t);
   [...$('#lvlBar').children].forEach((b, i) => { b.className = i < li ? 'done' : i === li ? 'now' : ''; });
@@ -716,8 +719,21 @@ addEventListener('pointermove', e => {
   const now = performance.now();
   if (!RM && now - lastSpawn > 45) { lastSpawn = now; hearts.push({ x: mx, y: my, vx: (Math.random() - .5) * 20, vy: -20 - Math.random() * 15, life: 0 }); }
 });
+// boxes of the words on screen (in drift pixels), refreshed a few times a second
+const TEXT_SEL = 'main h1, main h2, main h3, main p, main .label, main .sub, main .clash, main blockquote, main .marquee';
+let textBoxes = [], textBoxT = -1;
+function refreshTextBoxes(t) {
+  if (t - textBoxT < 0.2) return; textBoxT = t; textBoxes = [];
+  for (const el of document.querySelectorAll(TEXT_SEL)) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
+    textBoxes.push([r.left / DS - 2, r.top / DS - 2, r.right / DS + 2, r.bottom / DS + 2]);
+  }
+}
+const onText = (x, y) => textBoxes.some(b => x + 8 > b[0] && x - 8 < b[2] && y > b[1] && y - 16 < b[3]);
 function drawDrift(dt, t, dScroll) {
   dctx.clearRect(0, 0, DW, DH);
+  refreshTextBoxes(t);
   // the runner is the star: floating sprites fade out while the journey is on screen
   const rr = runSec.getBoundingClientRect(), onRun = rr.bottom > innerHeight * 0.4;
   drift.style.opacity = onRun ? 0 : .9;
@@ -730,9 +746,13 @@ function drawDrift(dt, t, dScroll) {
     if (p.y > DH + 24) { p.y = -18; p.x = Math.random() * DW; }
     if (p.x < -20) p.x = DW + 20; if (p.x > DW + 20) p.x = -20;
     const fr = Math.floor(t * 4 + p.ph);
+    // over words a sprite fades to a ghost so it never covers what you are reading
+    p.a = (p.a ?? 1) + ((onText(p.x, p.y) ? 0.15 : 1) - (p.a ?? 1)) * Math.min(1, dt * 8);
+    dctx.globalAlpha = p.a;
     if (p.spin) S.draw(dctx, p.n, fr, p.x, p.y, { rot: Math.round(Math.sin(t * p.sp + p.ph) * 4) / 4 * 0.5 });
     else S.draw(dctx, p.n, fr, p.x, p.y);
   }
+  dctx.globalAlpha = 1;
   tctx.clearRect(0, 0, DW, DH);
   for (let i = hearts.length - 1; i >= 0; i--) {
     const h = hearts[i]; h.life += dt; h.vy += 60 * dt; h.x += h.vx * dt; h.y += h.vy * dt;
@@ -756,7 +776,7 @@ const CAST = [
 const castCards = [], cardOff = LW.makeCanvas(72, 84), cardSmall = LW.makeCanvas(72, 84);
 CAST.forEach((c, i) => {
   const el = document.createElement('figure'); el.className = 'card';
-  el.innerHTML = `<canvas width="72" height="84"></canvas><div class="meta label"><span>${String(i + 1).padStart(2, '0')} — ${c.role}</span></div><h3>${c.n}<span class="pr label">${c.pr}</span></h3><p>${c.d}</p><div class="weak label">${c.w}</div>`;
+  el.innerHTML = `<canvas width="72" height="84" role="img" aria-label="${c.n}, in pixel art"></canvas><div class="meta label"><span>${String(i + 1).padStart(2, '0')} — ${c.role}</span></div><h3>${c.n}<span class="pr label">${c.pr}</span></h3><p>${c.d}</p><div class="weak label">${c.w}</div>`;
   $('#castGrid').appendChild(el);
   const cv = el.querySelector('canvas');
   castCards.push(Object.assign({ cv, ctx: smooth(cv.getContext('2d'), false), vis: false }, c));

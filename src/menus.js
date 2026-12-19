@@ -57,6 +57,12 @@
   };
 
   function panel(ctx, x, y, w, h) { LW.roundBox(ctx, x, y, w, h, LW.CHROME.cream, LW.CHROME.ink); }
+  // a line of small text on its own cream strip, so it stays readable over grass, bricks or sky
+  function noteLines(ctx, lines, y, color) {
+    const w = Math.max(...lines.map(l => F.width(l))) + 8, h = lines.length * 9 + 2;
+    LW.roundBox(ctx, Math.round(LW.VIEW_W / 2 - w / 2), y - 2, w, h, LW.CHROME.cream, LW.CHROME.line);
+    lines.forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, y + i * 9, { color, align: 'center' }));
+  }
   // over gameplay: a page-lavender veil instead of darkness
   function veil(ctx, a) { ctx.globalAlpha = a; ctx.fillStyle = LW.CHROME.page; ctx.fillRect(0, 0, LW.VIEW_W, VH); ctx.globalAlpha = 1; }
 
@@ -73,15 +79,16 @@
     LW.pageBackdrop(ctx, t * 14, t, 0.35);
     drawLogo(ctx, LW.VIEW_W / 2, 4, t);
     const C = LW.VIEW_W / 2;
-    LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - 114, 168, { rim: 'rgba(255,230,200,0.7)' });
-    LW.Sprites.draw(ctx, 'chloe_wave', Math.floor(t * 3), C + 114, 168, { flip: true, rim: 'rgba(255,230,200,0.7)' });
     const n = menu.visible().length;
     panel(ctx, C - 90, 49, 180, 4 + n * ROW + 3);
     const note = menu.draw(ctx, C - 87, 52, 174, t);
     const ny = 49 + 4 + n * ROW + 8;
-    if (note) F.wrap(note, 250).forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, ny + i * 9, { color: LW.CHROME.select, align: 'center' }));
+    if (note) noteLines(ctx, F.wrap(note, 250), ny, LW.CHROME.select);
     if (info.error) F.wrap(info.error, 230).forEach((l, i) => F.draw(ctx, l, LW.VIEW_W / 2, 138 + i * 9, { color: P.p, align: 'center', outline: P.k }));
-    F.draw(ctx, 'PROGRESS IS SAVED ON THIS BROWSER AND DEVICE', LW.VIEW_W / 2, VH - 11, { color: LW.CHROME.soft, align: 'center' });
+    noteLines(ctx, ['PROGRESS IS SAVED ON THIS BROWSER AND DEVICE'], VH - 11, LW.CHROME.soft);
+    // Zoe and Chloe stand in front of the note strips
+    LW.Sprites.draw(ctx, 'hunter_idle', Math.floor(t * 2), C - 114, 168, { rim: 'rgba(255,230,200,0.7)' });
+    LW.Sprites.draw(ctx, 'chloe_wave', Math.floor(t * 3), C + 114, 168, { flip: true, rim: 'rgba(255,230,200,0.7)' });
   }
 
   // ---------------------------------------------------------------- controls
@@ -124,7 +131,7 @@
     F.draw(ctx, 'PAUSED', LW.VIEW_W / 2, 15, { color: P.g, scale: 2, align: 'center', outline: P.k });
     const note = menu.draw(ctx, LW.VIEW_W / 2 - 87, 34, 174, t);
     const y = 10 + 28 + n * ROW + 5;
-    F.draw(ctx, note || 'PROGRESS SAVED ON THIS DEVICE', LW.VIEW_W / 2, y, { color: note ? LW.CHROME.select : LW.CHROME.soft, align: 'center' });
+    noteLines(ctx, [note || 'PROGRESS SAVED ON THIS DEVICE'], y, note ? LW.CHROME.select : LW.CHROME.soft);
   }
 
   function drawConfirm(ctx, t, c) {

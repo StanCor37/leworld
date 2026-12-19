@@ -9,8 +9,9 @@
   I.attachPointer(canvas);
   LW.Touch.attach(canvas);
 
-  // Integer scaling on big screens (perfectly even pixels); small screens use the largest
-  // fractional fit so phones get the whole picture (still nearest-neighbour).
+  // Every game pixel covers the same whole number of screen (device) pixels, so nothing shimmers:
+  // the largest such size that fits, with the lavender page around it. Very small screens, where
+  // that would waste too much room, fall back to the exact fit (still nearest-neighbour).
   // The height is always 180 game pixels; the width adapts to the screen's shape (16:9 up to
   // about 20:9) so wide phones fill the screen instead of showing side bars.
   function fit() {
@@ -20,9 +21,9 @@
       if (w !== canvas.width) { LW.VIEW_W = w; canvas.width = w; ctx.imageSmoothingEnabled = false; }
     }
     const k = Math.min(innerWidth / LW.VIEW_W, innerHeight / VH);
-    const s = k >= 3 && !LW.Touch.enabled ? Math.floor(k) : k;
-    canvas.style.width = Math.floor(LW.VIEW_W * s) + 'px';
-    canvas.style.height = Math.floor(VH * s) + 'px';
+    const d = devicePixelRatio || 1, s = k * d >= 2 ? Math.floor(k * d) / d : k;
+    canvas.style.width = (LW.VIEW_W * s) + 'px';
+    canvas.style.height = (VH * s) + 'px';
   }
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   addEventListener('resize', fit); fit();
